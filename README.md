@@ -53,3 +53,7 @@ Built-in songs are simplified beginner arrangements. Words are included only for
 ## Support
 
 LibreGuitar is free, with no ads. If it helps you, you can [sponsor it on GitHub](https://github.com/sponsors/shubhamshnd).
+
+## Licence
+
+LibreGuitar is open source under the [MIT licence](LICENSE).

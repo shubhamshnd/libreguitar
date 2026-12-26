@@ -1,5 +1,7 @@
 Learn guitar from zero: ten chords in order, at least five songs for each, and a microphone that checks what you play. No account, and it works offline.
 
+Several ways to hold most chords, and a song store (Songs → Browse songs) that anyone can add to on GitHub.
+
 **Which file do I need?**
 
 - Mac with an M-series chip: `mac-arm64.dmg`

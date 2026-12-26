@@ -7,7 +7,7 @@ await run('lessons', async (use) => {
   const string = (i, f = 0) => page.evaluate(([a, b]) => robot.string(a, b), [i, f]);
   const click = (t) => page.click(`button:has-text("${t}")`);
   await click('Start lesson one');
-  await at('Sit comfortably'); await page.waitForTimeout(400); await shot('02-hold'); await page.click('.prose .btn'); await shot('03-strings'); await page.click('.prose .btn'); await shot('04-pick'); await page.click('.prose .btn');
+  await at('Sit comfortably'); await page.waitForTimeout(400); await shot('02-hold'); await page.click('.prose .btn'); await shot('03-strings'); await page.click('.prose .btn'); await page.waitForTimeout(400); await shot('04-pick'); await page.click('.prose .btn');
   await click('Next lesson');
   await at('Let the app hear you');
   await page.waitForTimeout(600); await string(2); await page.waitForSelector('text=I can hear you'); await page.click('.prose .btn');

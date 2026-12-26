@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LibreGuitar</string>
+    <string name="title_activity_main">LibreGuitar</string>
+    <string name="package_name">app.libreguitar.mobile</string>
+    <string name="custom_url_scheme">app.libreguitar.mobile</string>
+    <string name="widget_name">Practice streak</string>
+    <string name="widget_about">Your streak and the days you played this month.</string>
+    <plurals name="streak_days"><item quantity="one">day</item><item quantity="other">days</item></plurals>
+    <string name="streak_unit">days</string>
+    <string name="streak_played">Played today</string>
+    <string name="streak_keep">Play today to keep it</string>
+    <string name="streak_start">Play today to start</string>
+    <string name="streak_day_played">%1$s, played</string>
+</resources>

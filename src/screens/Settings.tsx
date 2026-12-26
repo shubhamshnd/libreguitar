@@ -24,7 +24,7 @@ export function SettingsScreen() {
           <input type="range" min={0.25} max={5} step={0.25} value={s.sensitivity} onChange={(e) => setSettings({ sensitivity: Number(e.target.value) })} />
           <small>Turn it up if quiet strums are missed. Turn it down if the meter says it hears you when you are not playing.</small>
         </label>
-        <p className="hint">Sound is checked on this computer and never recorded or sent anywhere.</p>
+        <p className="hint">Sound is checked on this device and never recorded or sent anywhere.</p>
       </section>
       <section className="panel">
         <h2>Playing</h2>

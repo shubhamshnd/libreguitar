@@ -1,0 +1,82 @@
+# Tests every change, and makes sure the web, Android and iOS versions still build.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright-core install --with-deps webkit chromium-headless-shell
+      - run: node tests/e2e/phone.mjs
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run build && npx cap sync android
+      - run: ./gradlew assembleDebug testDebugUnitTest
+        working-directory: android
+      - name: Let the emulator run at full speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Draw the widget and open the app on an Android phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          working-directory: android
+          script: |
+            ./gradlew connectedDebugAndroidTest
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W app.libreguitar.mobile/.MainActivity
+            sleep 12
+            mkdir -p shots && adb exec-out screencap -p > shots/app.png
+            adb logcat -d | grep -E "FATAL|AndroidRuntime|Capacitor/Console" | tail -20 > shots/log.txt || true
+            ! grep -q "FATAL" shots/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android
+          path: |
+            android/shots
+            android/app/build/outputs/connected_android_test_additional_output/**/*.png
+            android/app/build/reports/androidTests
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && npx cap sync ios
+      - run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGN_IDENTITY=- build
+        working-directory: ios/App
+      - name: Open the app on an iPhone
+        run: |
+          APP=ios/App/out/Build/Products/Debug-iphonesimulator/App.app
+          test -d "$APP/PlugIns/StreakWidget.appex"
+          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID"
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch "$ID" app.libreguitar.mobile
+          sleep 15
+          mkdir -p shots && xcrun simctl io "$ID" screenshot shots/app.png
+          xcrun simctl spawn "$ID" launchctl list | grep app.libreguitar.mobile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios, path: shots }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
-import { ChordDiagram, Icon, MicStatus, Page } from '../components/ui';
+import { ChangeFingers, ChordDiagram, Icon, MicStatus, Page } from '../components/ui';
 import { CHORD_ORDER } from '../data/course';
 import { checkChord } from '../audio/detect';
 import { useMic } from '../audio/engine';
@@ -58,9 +58,9 @@ export function Practice({ go, a: a0, b: b0 }: { go: Go; a?: string; b?: string 
       </>}
       {busy && <MicStatus />}
       <div className="drill">
-        <div className={busy && want === a ? 'now' : ''}><h2>{a}</h2><ChordDiagram chord={a} size={210} /></div>
+        <div className={busy && want === a ? 'now' : ''}><h2>{a}</h2><ChordDiagram chord={a} size={210} /><ChangeFingers chord={a} hidden={busy} /></div>
         <div className="drillmid">{busy ? <><b>{phase === 'ready' ? left : changes}</b><span>{phase === 'ready' ? 'Get ready' : `changes, ${left}s left`}</span><button className="btn small" onClick={() => setPhase('idle')}>Stop</button></> : <><b>{best || '–'}</b><span>your best</span></>}</div>
-        <div className={busy && want === b ? 'now' : ''}><h2>{b}</h2><ChordDiagram chord={b} size={210} /></div>
+        <div className={busy && want === b ? 'now' : ''}><h2>{b}</h2><ChordDiagram chord={b} size={210} /><ChangeFingers chord={b} hidden={busy} /></div>
       </div>
       {!busy && known.length >= 2 && <section><h2>Your slowest changes</h2><div className="chordpick wide">{weakest.slice(0, 8).map(([x, y]) => <button key={x + y} onClick={() => go({ name: 'drill', a: x, b: y })}>{x} – {y}<small>{progress.changes[pairKey(x, y)] ?? 'not tried'}</small></button>)}</div></section>}
     </Page>

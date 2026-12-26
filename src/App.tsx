@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { App as Phone } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { Icon, Logo } from './components/ui';
 import type { Lesson, Unit } from './data/course';
 import type { Song } from './music/chart';
@@ -11,7 +13,7 @@ import { SettingsScreen } from './screens/Settings';
 import { LessonRunner } from './screens/LessonRunner';
 import { Player } from './screens/Player';
 import { SongEditor } from './screens/SongEditor';
-import { clearError, finishLesson, streak, today, useStore } from './store';
+import { clearError, finishLesson, isDesktop, streak, today, useStore } from './store';
 
 export type Tab = 'path' | 'songs' | 'practice' | 'chords' | 'tuner' | 'settings';
 export type Route =
@@ -24,10 +26,22 @@ export type Go = (r: Route) => void;
 
 const TABS: [Tab, string][] = [['path', 'Learn'], ['songs', 'Songs'], ['practice', 'Practice'], ['chords', 'Chords'], ['tuner', 'Tuner'], ['settings', 'Settings']];
 
+/** Where the phone's or browser's back button leads. */
+const parent = (r: Route): Route => ({ name: r.name === 'play' ? r.from : r.name === 'edit' ? 'songs' : r.name === 'drill' ? 'practice' : 'path' });
+if (Capacitor.isNativePlatform()) void Phone.addListener('backButton', ({ canGoBack }) => { if (canGoBack && history.state === 'inside') history.back(); else void Phone.minimizeApp(); });
+
 export function App() {
   const { ready, progress, error } = useStore();
   const [route, go] = useState<Route>({ name: 'path' });
   useEffect(() => { document.querySelector('main')?.scrollTo(0, 0); }, [route]);
+  useEffect(() => {
+    if (isDesktop) return;
+    // One history entry stands for "not on the first screen", so back always climbs one level and then leaves.
+    if (route.name !== 'path' && history.state !== 'inside') history.pushState('inside', '');
+    const back = () => go(parent(route));
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, [route]);
   if (!ready) return null;
 
   const toast = error && <div className="toast" role="alert"><span>{error}</span><button className="btn small" onClick={clearError}>Dismiss</button></div>;

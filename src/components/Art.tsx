@@ -11,9 +11,9 @@ export function Art({ kind, highlight }: { kind: 'hold' | 'strings' | 'pick' | '
     </svg>
   );
   if (kind === 'pick') return (
-    <svg className="art" viewBox="0 0 320 240" role="img" aria-label="A guitar pick pointing down with only its tip past the fingers">
+    <svg className="art" viewBox="20 20 430 215" role="img" aria-label="A guitar pick pointing down with only its tip past the fingers">
       <path d="M92 58c40-26 96-26 136 0 12 9 8 30-2 50-16 34-40 66-58 86-5 6-11 6-16 0-18-20-42-52-58-86-10-20-14-41-2-50Z" className="pickfill" />
-      <path d="M40 138c40-14 150-22 236-4" className="dash" /><text x="292" y="122" className="lbl" textAnchor="end">grip above the line</text>
+      <path d="M40 138c40-14 150-22 236-4" className="dash" /><text x="288" y="141" className="lbl">grip above the line</text>
       <path d="M176 198l38 14" className="ptr" /><text x="220" y="220" className="lbl">only this tip shows</text>
     </svg>
   );

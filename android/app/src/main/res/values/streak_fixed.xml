@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="streak_on">#EB9147</color>
+    <color name="streak_on_ink">#14272E</color>
+</resources>

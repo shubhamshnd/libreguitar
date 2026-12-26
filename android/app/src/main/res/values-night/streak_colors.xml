@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="streak_paper">#14272E</color>
+    <color name="streak_ink">#F7F3E9</color>
+    <color name="streak_soft">#A9BCC4</color>
+    <color name="streak_later">#8397A0</color>
+</resources>

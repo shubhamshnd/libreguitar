@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChordDiagram, Icon, MicStatus, Page } from '../components/ui';
+import { ChordDiagram, FingerPicker, Icon, MicStatus, Page } from '../components/ui';
 import { CHORD_ORDER } from '../data/course';
 import { checkChord } from '../audio/detect';
 import { hearChord, mutedHint, useMic } from '../audio/engine';
@@ -34,6 +34,7 @@ export function Chords() {
         <div className="chordview">
           <h2 className="chordname">{chord}</h2>
           <ChordDiagram chord={chord} size={280} />
+          <FingerPicker chord={chord} onPick={() => setResult(null)} />
           <ol className="fingerlist">{fingerSteps(shape).map((f) => <li key={f.finger}><span className={`fdot f${f.finger}`}>{f.finger}</span>{f.text}</li>)}</ol>
           {shape.tip && <p>{shape.tip}</p>}
           <button className="btn" onClick={() => hearChord(chord, true)}><Icon name="sound" />Hear it</button>

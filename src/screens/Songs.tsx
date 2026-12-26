@@ -15,7 +15,7 @@ export function Songs({ go }: { go: Go }) {
     && (filter === 'all' || (filter === 'mine' ? x.custom : chords.every((c) => known.includes(c)))));
   return (
     <Page title="Songs" lead="Play any of these, or add your own by pasting its chords." actions={<>
-      {isDesktop && <button className="btn" onClick={() => void importSongs()}>Import files</button>}
+      <button className="btn" onClick={() => void importSongs()}>Import files</button>
       <button className="btn primary" onClick={() => go({ name: 'edit' })}><Icon name="plus" />Add a song</button>
     </>}>
       <div className="toolbar">

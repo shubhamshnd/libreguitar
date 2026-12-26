@@ -41,7 +41,19 @@ function readProgress() {
   }
 }
 
-ipcMain.handle('load', () => ({ progress: readProgress(), songs: readSongs() }));
+// For tuning the listening on a real guitar: LIBREGUITAR_RECORD=1 keeps what the microphone hears, on this computer only.
+const RECORD_LIMIT = 48000 * 4 * 600; // ten minutes
+let recorded = 0;
+const recordTo = process.env.LIBREGUITAR_RECORD ? new Date().toISOString().replace(/[:.]/g, '-') : null;
+ipcMain.on('record', (_e, item) => {
+  if (!recordTo || recorded > RECORD_LIMIT) return;
+  const dir = path.join(dataDir(), 'recordings');
+  fs.mkdirSync(dir, { recursive: true });
+  if (item instanceof Float32Array) { recorded += item.byteLength; fs.appendFileSync(path.join(dir, recordTo + '.f32'), Buffer.from(item.buffer, item.byteOffset, item.byteLength)); }
+  else if (typeof item === 'string') fs.appendFileSync(path.join(dir, recordTo + '.jsonl'), item.slice(0, 2000) + '\n');
+});
+
+ipcMain.handle('load', () => ({ progress: readProgress(), songs: readSongs(), recording: Boolean(recordTo) }));
 ipcMain.handle('songs:list', () => readSongs());
 ipcMain.handle('progress:save', (_e, p) => writeSafe(progressFile(), JSON.stringify(p, null, 1)));
 ipcMain.handle('songs:save', (_e, id, text) => {

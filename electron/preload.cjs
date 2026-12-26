@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('libreguitar', {
   openFolder: () => ipcRenderer.invoke('songs:folder'),
   importSongs: () => ipcRenderer.invoke('songs:import'),
   youtube: (q) => ipcRenderer.invoke('open:youtube', q),
+  record: (item) => ipcRenderer.send('record', item),
   askMic: () => ipcRenderer.invoke('mic:ask'),
   micSettings: () => ipcRenderer.invoke('mic:settings'),
   onSongsChanged: (cb) => { ipcRenderer.on('songs:changed', () => cb()); },

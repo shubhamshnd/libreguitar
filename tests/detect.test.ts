@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkChord, detectPitch, nearestString, WINDOW } from '../src/audio/detect';
 import { strum, pluck } from '../src/audio/synth';
-import { getShape, shapeNotes, TUNING, midiToFreq } from '../src/music/chords';
+import { getShape, shapeNotes, TUNING, midiToFreq, applyFingerings, shapeId, shapesFor } from '../src/music/chords';
 
 const SR = 48000;
 const COURSE = ['Em', 'D', 'A', 'E', 'G', 'C', 'Am', 'Dm', 'F', 'Bm'];
@@ -34,6 +34,26 @@ describe('chord checking', () => {
     }
     console.log('accept', accepted / total, 'false accept', wrong / wrongTotal, misses, falses);
     expect(accepted / total).toBeGreaterThan(0.93);
+    expect(wrong / wrongTotal).toBeLessThan(0.01);
+  });
+
+  it('recognises every way of holding the course chords, and still rejects the others', () => {
+    let ok = 0, total = 0, wrong = 0, wrongTotal = 0;
+    const bad: Record<string, number> = {};
+    for (const played of COURSE) for (const s of shapesFor(played)) {
+      applyFingerings({ [played]: shapeId(s) });
+      for (let i = 0; i < 8; i++) {
+        const x = strum(shapeNotes(s), SR, 0.6, { seed: 1 + Math.floor(rnd() * 1e6), brightness: 0.3 + rnd() * 0.5, cents: TUNING.map(() => (rnd() - 0.5) * 16), gains: TUNING.map(() => 0.6 + rnd() * 0.8) }).slice(9000, 9000 + WINDOW);
+        for (const want of COURSE) {
+          const m = checkChord(x, SR, want).match;
+          if (want === played) { total++; if (m) ok++; else bad[`${played} ${s.name}`] = (bad[`${played} ${s.name}`] ?? 0) + 1; }
+          else { wrongTotal++; if (m) { wrong++; bad[`${played} ${s.name}>${want}`] = (bad[`${played} ${s.name}>${want}`] ?? 0) + 1; } }
+        }
+      }
+    }
+    applyFingerings({});
+    console.log('other fingerings accept', ok / total, 'false', wrong / wrongTotal, bad);
+    expect(ok / total).toBeGreaterThan(0.95);
     expect(wrong / wrongTotal).toBeLessThan(0.01);
   });
 

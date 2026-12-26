@@ -1,0 +1,38 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { launch, lessonsUpTo, ok, run } from './helper.mjs';
+const seed = { lessons: lessonsUpTo('hold'), settings: { unlockAll: true } };
+await run('fingers', async (use) => {
+  const c = await launch('fingers', { seed }); use(c);
+  const { page, shot } = c;
+  const nums = (sel) => page.$$eval(`${sel} .dot text`, (e) => e.map((x) => x.textContent).join(''));
+  const wide = async (w) => { await page.setViewportSize({ width: w, height: 820 }); await page.waitForTimeout(100); ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `no sideways scroll at ${w}`); };
+  await page.click('.rail >> text=Chords');
+  await page.waitForSelector('.fingerpick');
+  await page.click('.fingerpick button:has-text("Index and middle")');
+  ok(await nums('.chordview > .chordbox') === '12', 'Em can be held with index and middle');
+  ok(/Index finger: A string, fret 2/.test(await page.textContent('.fingerlist')), 'the instructions follow');
+  await page.waitForTimeout(300); await shot('50-picker');
+  for (const w of [1240, 900, 768, 414, 375, 320]) await wide(w);
+  await page.setViewportSize({ width: 1240, height: 820 });
+  await page.click('.chordpick >> text="G"'); await page.click('.fingerpick button:has-text("One finger")'); await shot('51-picker-g');
+  await page.waitForTimeout(400); await page.evaluate(() => robot.chord('G'));
+  // The robot has its own copy of the shapes and plays the big G, which must still count.
+  await page.waitForSelector('.verdict.ok'); ok(true, 'a fuller G still counts when the easy one is chosen');
+  const saved = JSON.parse(fs.readFileSync(path.join(c.data, 'progress.json'), 'utf8')).settings.fingerings;
+  ok(saved.Em === '0 2 2 0 0 0:012000', 'the choice is saved');
+  await page.click('.rail >> text=Learn'); await page.click('.unithead:has-text("Em: Your first chord")'); await page.click('.lesson:has-text("Learn Em")');
+  await page.click('.prose .btn'); await page.waitForSelector('.fingerpick'); await page.click('text=Next finger'); await page.waitForTimeout(400);
+  ok(await nums('.split > div > .chordbox') === '12', 'the lesson builds the chosen shape'); await shot('52-lesson');
+  await page.click('.topbar .iconbtn'); await page.click('.unithead:has-text("D: Two chords")'); await page.click('.lesson:has-text("Switch Em and D")'); await page.waitForSelector('.pair'); await page.waitForTimeout(400); await shot('53-change');
+  ok(await nums('.pair > div:first-child') === '12', 'so does the change lesson');
+  await page.click('.pair > div:last-child .btn'); ok(await nums('.pair > div:last-child .chordbox') === '113' || (await nums('.pair > div:last-child .chordbox')) === '131', 'fingers can be changed there too');
+  await page.click('.topbar .iconbtn'); await page.click('.rail >> text=Songs'); await page.fill('input[type=search]', 'Shady Grove'); await page.click('.songmain'); await page.waitForSelector('.timeline');
+  ok(await nums('.nowchord') === '12', 'and songs'); await page.waitForTimeout(300); await shot('54-song');
+  await page.evaluate(() => robot.chord('Em')); await page.waitForSelector('.ev.hit'); ok(true, 'and the song hears it');
+  await c.app.close();
+  const again = await c.restart(); use(again);
+  await again.page.click('.rail >> text=Chords'); await again.page.waitForSelector('.fingerpick');
+  ok((await again.page.textContent('.fingerpick [aria-pressed=true]')).includes('Index and middle'), 'the choice survives a restart');
+  ok(c.errors.length === 0 && again.errors.length === 0, 'no console errors ' + c.errors + again.errors);
+});

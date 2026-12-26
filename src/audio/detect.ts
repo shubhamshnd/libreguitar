@@ -16,18 +16,24 @@ for (let i = 0, bits = Math.log2(FFT_SIZE); i < FFT_SIZE; i++) { let r = 0; for 
 const hann = new Float64Array(WINDOW).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (WINDOW - 1)));
 const re = new Float64Array(FFT_SIZE), im = new Float64Array(FFT_SIZE);
 
-function spectrum(x: Float32Array): Float64Array {
-  re.fill(0); im.fill(0);
-  const off = Math.max(0, x.length - WINDOW), len = Math.min(WINDOW, x.length);
-  for (let i = 0; i < len; i++) re[rev[i]] = x[off + i] * hann[i];
-  for (let size = 2; size <= FFT_SIZE; size <<= 1) {
+/** In place. The input must already be in bit-reversed order, and any power of two up to FFT_SIZE works. */
+function fft(re: Float64Array, im: Float64Array) {
+  const n = re.length;
+  for (let size = 2; size <= n; size <<= 1) {
     const half = size >> 1, step = FFT_SIZE / size;
-    for (let i = 0; i < FFT_SIZE; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+    for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
       const a = i + j, b = a + half;
       const tr = re[b] * cosT[k] + im[b] * sinT[k], ti = im[b] * cosT[k] - re[b] * sinT[k];
       re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
     }
   }
+}
+
+function spectrum(x: Float32Array): Float64Array {
+  re.fill(0); im.fill(0);
+  const off = Math.max(0, x.length - WINDOW), len = Math.min(WINDOW, x.length);
+  for (let i = 0; i < len; i++) re[rev[i]] = x[off + i] * hann[i];
+  fft(re, im);
   const mag = new Float64Array(FFT_SIZE / 2);
   for (let i = 0; i < mag.length; i++) mag[i] = Math.hypot(re[i], im[i]);
   return mag;
@@ -66,11 +72,11 @@ const templates = new Map<string, Float64Array>();
 
 /** The profile we would expect from this fingering, harmonics included. */
 function template(chord: string, capo: number): Float64Array | null {
-  const key = chord + '@' + capo;
-  const hit = templates.get(key);
-  if (hit) return hit;
   const shape = getShape(chord);
   if (!shape) return null;
+  const key = shape.frets.join() + '@' + capo;
+  const hit = templates.get(key);
+  if (hit) return hit;
   const v = new Float64Array(12);
   for (const n of shapeNotes(shape, capo)) {
     if (n === null) continue;
@@ -154,3 +160,63 @@ export function nearestString(freq: number, tuning: number[]): { index: number; 
 }
 
 export const soundingName = (chord: string, capo: number) => transposeChord(chord, capo);
+
+/** The sound has moved on from one chord to another, so there must have been a strum even if its attack was missed. */
+export const changedTo = (x: Float32Array, sampleRate: number, from: string, to: string, capo = 0) =>
+  checkChord(x, sampleRate, to, capo).match && !checkChord(x, sampleRate, from, capo).match;
+
+/**
+ * Decides when a new strum happened, as opposed to an old one still ringing.
+ * A pick attack makes many pitch bands jump above their own last 100 ms at the same instant. Ringing
+ * strings swell and beat too, but slowly and not all together. The treble shows an attack best, but
+ * the app's own sounds must not be mistaken for strums. Laptop speakers sit next to the microphone: a
+ * recorded click was ten times louder than the guitar, with distortion up to 12 kHz but nothing below
+ * 1900 Hz. So for a while after each of its own sounds, the app listens only below 1750 Hz.
+ */
+/** How long after a click it can still be heard, on top of the speaker's own delay (which is long on wireless ones). */
+export const OWN_SOUND_LASTS = 0.25;
+export class OnsetDetector {
+  /** When the latest strum began, in seconds. */
+  last = -1;
+  private lastAttack = -1;
+  private seenUntil = 0;
+  private peak = 0;
+  private peakAt = 0;
+  constructor(private o = { jump: 0.18, share: 0.2, fade: 1.2, join: 0.18 }) {}
+
+  /** Skip everything up to now, for example the app's own guitar. */
+  reset(time: number) { this.seenUntil = time; }
+
+  update(x: Float32Array, sampleRate: number, time: number, gate: number, ownSound: (at: number) => boolean = () => false): number {
+    const size = 1024, hop = Math.round(sampleRate * 0.008), back = 10, gap = 2;
+    const lo = Math.round((350 * size) / sampleRate), mid = Math.round((1750 * size) / sampleRate) - lo + 1, hi = Math.round((6000 * size) / sampleRate), bins = hi - lo + 1;
+    const n = Math.floor((x.length - size) / hop) + 1, spec: Float32Array[] = [];
+    for (let k = 0; k < n; k++) {
+      const end = x.length - (n - 1 - k) * hop, re = new Float64Array(size), im = new Float64Array(size), m = new Float32Array(bins + 2);
+      for (let i = 0; i < size; i++) re[rev[i] / (FFT_SIZE / size)] = x[end - size + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size));
+      fft(re, im);
+      for (let b = 0; b < bins; b++) m[b + 1] = (Math.hypot(re[b + lo], im[b + lo]) * 4) / size;
+      spec.push(m);
+    }
+    for (let k = back + gap; k < n; k++) {
+      const at = time - ((n - 1 - k) * hop + size / 2) / sampleRate;
+      if (at <= this.seenUntil) continue;
+      this.seenUntil = at;
+      let up = 0, sum = 0;
+      const top = ownSound(at) ? mid : bins;
+      for (let b = 1; b <= top; b++) {
+        let before = 0;
+        for (let j = k - gap - back; j <= k - gap; j++) before = Math.max(before, spec[j][b - 1], spec[j][b], spec[j][b + 1]);
+        up += Math.max(0, spec[k][b] - before); sum += spec[k][b];
+      }
+      const strongest = this.peak * Math.exp(-(at - this.peakAt) / this.o.fade);
+      const strength = sum > gate * 3 ? Math.min(up / (sum * this.o.jump), up / (strongest * this.o.share || 1e-9)) : 0;
+      // Strings hit one after another in a slow strum belong to the same strum, even the fainter ones.
+      const sameStrum = at - this.lastAttack <= this.o.join && at - this.last < 0.33;
+      if (strength > 1 && !sameStrum) this.last = this.lastAttack = at;
+      else if (strength > 0.5 && sameStrum) this.lastAttack = at;
+      if (up > strongest) { this.peak = up; this.peakAt = at; }
+    }
+    return this.last;
+  }
+}

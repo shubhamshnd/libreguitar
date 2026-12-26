@@ -3,7 +3,7 @@ import type { Go } from '../App';
 import { ChordDiagram, Icon, Page, StrumPattern } from '../components/ui';
 import { CHORD_ORDER } from '../data/course';
 import { cleanStrum, easiestCapo, parseChart, songChords, transposeChart, type Song } from '../music/chart';
-import { deleteSong, freshId, isBuiltIn, knownChords, saveSong, useStore } from '../store';
+import { deleteSong, freshId, isBuiltIn, knownChords, saveSong, useStore, isDesktop } from '../store';
 
 const EXAMPLE = `[Verse]
 G        D
@@ -96,7 +96,7 @@ export function SongEditor({ song, go }: { song?: Song; go: Go }) {
             </>}
           </section>
           {song?.custom && (sure === 'delete'
-            ? <div className="row"><span>{isBuiltIn(song.id) ? 'Go back to the original version?' : 'Move this song to the Trash?'}</span><button className="btn danger" onClick={() => void deleteSong(song.id).then(() => go({ name: 'songs' }))}>{isBuiltIn(song.id) ? 'Restore original' : 'Delete song'}</button><button className="btn" onClick={() => setSure(null)}>Keep it</button></div>
+            ? <div className="row"><span>{isBuiltIn(song.id) ? 'Go back to the original version?' : isDesktop ? 'Move this song to the Trash?' : 'Delete this song for good?'}</span><button className="btn danger" onClick={() => void deleteSong(song.id).then(() => go({ name: 'songs' }))}>{isBuiltIn(song.id) ? 'Restore original' : 'Delete song'}</button><button className="btn" onClick={() => setSure(null)}>Keep it</button></div>
             : <button className="btn" onClick={() => setSure('delete')}>{isBuiltIn(song.id) ? 'Restore original' : 'Delete song'}</button>)}
         </div>
       </div>

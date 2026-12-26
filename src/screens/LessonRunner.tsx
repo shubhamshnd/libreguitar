@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
 import { Art } from '../components/Art';
-import { ChordDiagram, Icon, MicStatus, StrumPattern, type StringState } from '../components/ui';
+import { ChangeFingers, ChordDiagram, FingerPicker, Icon, MicStatus, StrumPattern, type StringState } from '../components/ui';
 import { COURSE, type Lesson, type Step, type Unit } from '../data/course';
 import { checkChord, detectPitch } from '../audio/detect';
-import { hearChord, hearString, mutedHint, useMic, useMicState } from '../audio/engine';
-import { fingerSteps, freqToMidi, getShape, noteName, shapeNotes, STRING_NAMES, TUNING } from '../music/chords';
+import { hearChord, hearString, mutedHint, note, useMic, useMicState } from '../audio/engine';
+import { fingerSteps, freqToMidi, getShape, moveTip, noteName, shapeNotes, STRING_NAMES, TUNING } from '../music/chords';
 import { finishLesson, useStore } from '../store';
 import { Tuner } from './Tuner';
 
@@ -45,17 +45,31 @@ function Pluck({ step, done }: P & { step: Extract<Step, { kind: 'pluck' }> }) {
 }
 
 function Fingers({ chord, done }: P & { chord: string }) {
+  useStore();
   const steps = fingerSteps(getShape(chord)!);
   const [n, setN] = useState(1);
   return <>
     <h1>Build {chord}, finger by finger</h1>
     <div className="split">
-      <ChordDiagram chord={chord} size={270} onlyFingers={steps.slice(0, n).map((s) => s.finger)} />
+      <div><ChordDiagram chord={chord} size={270} onlyFingers={steps.slice(0, n).map((s) => s.finger)} /></div>
       <div>
+        <FingerPicker chord={chord} onPick={() => setN(1)} />
         <ol className="fingerlist">{steps.slice(0, n).map((s) => <li key={s.finger}><span className={`fdot f${s.finger}`}>{s.finger}</span>{s.text}</li>)}</ol>
         {n < steps.length ? <button className="btn primary" onClick={() => setN(n + 1)}>Next finger</button>
           : <><p>{getShape(chord)!.tip}</p><div className="row"><button className="btn" onClick={() => hearChord(chord, true)}><Icon name="sound" />Hear {chord}</button><button className="btn primary" onClick={done}>Fingers are in place</button></div></>}
       </div>
+    </div>
+  </>;
+}
+
+function Change({ step, done }: P & { step: Extract<Step, { kind: 'change' }> }) {
+  useStore();
+  const { a, b, tip } = step;
+  return <>
+    <h1>From {a} to {b}</h1>
+    <div className="split">
+      <div className="pair">{[a, b].map((c) => <div key={c} className="chordstage"><h2 className="chordname">{c}</h2><ChordDiagram chord={c} size={190} /><ChangeFingers chord={c} /></div>)}</div>
+      <div className="prose"><p><strong>{moveTip(getShape(a)!, getShape(b)!)}</strong></p><p>{tip}</p><p>Try different fingers to see which change feels easiest. Go as slowly as you like.</p><button className="btn primary" onClick={done}>Next</button></div>
     </div>
   </>;
 }
@@ -88,7 +102,7 @@ function Strums({ sequence, title, done }: P & { sequence: string[]; title: stri
   useMic((f) => {
     if (!want || !f.loud || f.lastOnset <= usedOnset.current) { hits.current = 0; return; }
     const r = checkChord(f.samples, f.sampleRate, want), age = f.time - f.lastOnset;
-    if (r.match) { if (++hits.current >= 2) { hits.current = 0; usedOnset.current = f.lastOnset; setMsg(''); setN((x) => x + 1); } return; }
+    if (r.match) { if (++hits.current >= 2) { hits.current = 0; note('counted', { chord: want, onset: f.lastOnset }); usedOnset.current = f.lastOnset; setMsg(''); setN((x) => x + 1); } return; }
     hits.current = 0;
     if (age > 0.3 && age < 0.7) setMsg((r.score > 0.75 && mutedHint(want, r.missing)) || (r.heard === want ? 'Nearly. Press a little harder.' : `That sounded closer to ${r.heard}. Check your fingers.`));
   });
@@ -97,7 +111,7 @@ function Strums({ sequence, title, done }: P & { sequence: string[]; title: stri
   return <>
     <h1>{title}</h1>
     <div className="split">
-      <div className="chordstage"><h2 className="chordname">{show}</h2><ChordDiagram chord={show} size={250} /></div>
+      <div className="chordstage"><h2 className="chordname">{show}</h2><ChordDiagram chord={show} size={250} /><ChangeFingers chord={show} /></div>
       <div>
         <p className="big" aria-live="polite">{want ? (msg || `Strum ${want} and let it ring.`) : 'You’ve got it.'}</p>
         <div className="pips">{sequence.map((c, i) => <i key={i} className={i < n ? 'on' : i === n ? 'now' : ''}>{c}</i>)}</div>
@@ -125,8 +139,8 @@ function MicStep({ done }: P) {
   return <>
     <h1>Let the app hear you</h1>
     <div className="single prose">
-      <p>LibreGuitar checks your playing through the microphone. The sound stays on this computer.</p>
-      <p>Put the computer in front of you, within an arm’s length or two, and turn off fans or music. Then strum anything.</p>
+      <p>LibreGuitar checks your playing through the microphone. The sound stays on this device.</p>
+      <p>Put your device in front of you, within an arm’s length or two, and turn off fans or music. Then strum anything.</p>
       <p className="big" aria-live="polite">{heard ? 'I can hear you.' : state === 'on' ? 'Strum the strings…' : ''}</p>
       <button className="btn primary" disabled={!heard} onClick={done}>Next</button>
     </div>
@@ -139,10 +153,10 @@ export function LessonRunner({ unit, lesson, go }: { unit: Unit; lesson: Lesson;
   const { progress } = useStore();
   const [tuned, setTuned] = useState(false);
   const step = steps[i];
-  const listens = step && step.kind !== 'info' && step.kind !== 'fingers';
+  const listens = step && step.kind !== 'info' && step.kind !== 'change' && step.kind !== 'fingers';
   const exit = () => go({ name: 'path' });
   // Keep the mic open between steps, or the first note after a pause gets lost while it restarts.
-  useMic(() => undefined, i < steps.length && steps.some((s) => s.kind !== 'info' && s.kind !== 'fingers'));
+  useMic(() => undefined, i < steps.length && steps.some((s) => s.kind !== 'info' && s.kind !== 'change' && s.kind !== 'fingers'));
   const next = () => {
     if (i + 1 < steps.length) { setI(i + 1); return; }
     if (lesson.rhythm) {
@@ -175,6 +189,7 @@ export function LessonRunner({ unit, lesson, go }: { unit: Unit; lesson: Lesson;
           </div>
         </div>}
         {step?.kind === 'info' && <Info step={step} done={next} last={i + 1 < steps.length ? 'Next' : lesson.rhythm ? 'Try it' : 'Done'} />}
+        {step?.kind === 'change' && <Change step={step} done={next} />}
         {step?.kind === 'mic' && <MicStep done={next} />}
         {step?.kind === 'tune' && <><h1>Tune all six strings</h1><Tuner onAllTuned={() => setTuned(true)} />{tuned && <button className="btn primary big" onClick={next}>All in tune. Next</button>}</>}
         {step?.kind === 'pluck' && <Pluck step={step} done={next} />}

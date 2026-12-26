@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android redraws it every 30 minutes at most, which is what turns the page after midnight. The app redraws it right after you play. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_about"
+    android:initialLayout="@layout/streak_widget"
+    android:minWidth="250dp" android:minHeight="220dp"
+    android:minResizeWidth="180dp" android:minResizeHeight="100dp"
+    android:targetCellWidth="4" android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

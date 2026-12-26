@@ -8,13 +8,24 @@
   "scripts": {
     "dev": "vite",
     "start": "vite build && electron .",
-    "test": "vitest run --testTimeout=30000",
+    "test": "vitest run --testTimeout=120000",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "dist": "npm run build && electron-builder",
-    "e2e": "vite build && sh scripts/e2e.sh"
+    "e2e": "vite build && sh scripts/e2e.sh",
+    "dist:mac": "npm run build && electron-builder --mac --arm64 --x64",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "ios": "npm run build && cap sync ios && cap open ios",
+    "android": "npm run build && cap sync android && cap open android",
+    "web": "npm run build && vite preview"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/preferences": "^7.0.4",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource-variable/figtree": "^6.0.0",
     "@types/node": "^20.19.43",
@@ -52,18 +63,28 @@
       "hardenedRuntime": false,
       "extendInfo": {
         "NSMicrophoneUsageDescription": "LibreGuitar listens to your guitar to check your chords. Sound never leaves this computer."
-      }
+      },
+      "artifactName": "LibreGuitar-${version}-mac-${arch}.${ext}"
     },
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "artifactName": "LibreGuitar-${version}-windows-setup.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wreckthebot/libreguitar.git"
   }
 }

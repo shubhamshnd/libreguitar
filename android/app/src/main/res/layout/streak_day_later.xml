@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+    <TextView android:id="@+id/day" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:gravity="center" android:includeFontPadding="false" android:textColor="@color/streak_later" android:textSize="12dp" />
+</FrameLayout>

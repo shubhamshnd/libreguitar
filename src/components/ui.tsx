@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { getShape, type Shape } from '../music/chords';
+import { getShape, shapeId, shapesFor, type Shape } from '../music/chords';
 import { mic, useMic, useMicState } from '../audio/engine';
-import { bridge, useStore } from '../store';
+import { bridge, chooseFingering, isDesktop, useStore } from '../store';
 
 const PATHS: Record<string, string> = {
   path: 'M7 3v18M12 3v18M17 3v18M4 8h16M4 15h16',
@@ -66,6 +66,30 @@ export function ChordDiagram({ chord, shape: given, size = 160, onlyFingers, str
   );
 }
 
+/** Pick how you like to hold a chord. The choice applies everywhere in the app. */
+export function FingerPicker({ chord, onPick }: { chord: string; onPick?: () => void }) {
+  useStore();
+  const all = shapesFor(chord), now = getShape(chord);
+  if (all.length < 2 || !now) return null;
+  return (
+    <div className="fingerpick">
+      <p className="fplabel">Pick what feels comfortable</p>
+      <div role="group" aria-label={`Ways to hold ${chord}`}>
+        {all.map((s) => <button key={shapeId(s)} type="button" aria-pressed={s === now} onClick={() => { chooseFingering(chord, s); onPick?.(); }}><ChordDiagram chord={chord} shape={s} size={82} /><span>{s.name}</span></button>)}
+      </div>
+      <p className="hint" aria-live="polite">{now.why}</p>
+    </div>
+  );
+}
+
+/** One small button that steps through the same choices, for screens where the full picker would be in the way. */
+export function ChangeFingers({ chord, hidden = false }: { chord: string; hidden?: boolean }) {
+  useStore();
+  const all = shapesFor(chord), at = all.indexOf(getShape(chord)!);
+  if (all.length < 2) return null;
+  return <button type="button" className="btn small ghost" style={hidden ? { visibility: 'hidden' } : undefined} onClick={() => chooseFingering(chord, all[(at + 1) % all.length])} aria-label={`Change fingers for ${chord}. Now ${all[at].name}, ${at + 1} of ${all.length}`} title={all[at].why}>Change fingers {at + 1}/{all.length}</button>;
+}
+
 export function StrumPattern({ pattern, active = -1, onToggle }: { pattern: string; active?: number; onToggle?: (i: number) => void }) {
   return (
     <div className="strum" role="group" aria-label={'Strum pattern: ' + [...pattern].map((c) => (c === 'D' ? 'down' : c === 'U' ? 'up' : 'rest')).join(', ')}>
@@ -80,20 +104,21 @@ export function StrumPattern({ pattern, active = -1, onToggle }: { pattern: stri
 
 /** Live level plus a plain explanation when the mic is not working. */
 export function MicStatus({ compact = false }: { compact?: boolean }) {
-  const state = useMicState();
+  const state = useMicState(), { recording } = useStore();
   const bar = useRef<HTMLElement>(null);
   const [loud, setLoud] = useState(false);
   useMic((f) => { if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.sqrt(f.level) * 2.4)})`; setLoud(f.loud); });
   if (state === 'denied' || state === 'missing') return (
     <div className="notice bad" role="alert">
       <strong>{state === 'missing' ? 'No microphone found.' : 'LibreGuitar can’t use the microphone.'}</strong>
-      <span>{state === 'missing' ? 'Plug one in, then try again.' : 'Allow it in your system privacy settings, then restart the app if it still does not listen.'}</span>
-      {state === 'denied' && <button className="btn small" onClick={() => void bridge.micSettings()}>Open settings</button>}
+      <span>{state === 'missing' ? 'Plug one in, then try again.' : isDesktop ? 'Allow it in your system privacy settings, then restart the app if it still does not listen.' : 'Allow the microphone for LibreGuitar in your browser or phone settings, then try again.'}</span>
+      {state === 'denied' && isDesktop && <button className="btn small" onClick={() => void bridge.micSettings()}>Open settings</button>}
       <button className="btn small" onClick={() => mic.restart()}>Try again</button>
     </div>
   );
   return (
     <div className={`micbar ${loud ? 'loud' : ''}`}>
+      {recording && <strong>Recording</strong>}
       <Icon name="mic" size={18} /><span className="meter"><i ref={bar} /></span>
       {!compact && <span>{state === 'on' ? (loud ? 'Hearing you' : 'Listening') : 'Starting mic…'}</span>}
     </div>

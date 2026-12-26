@@ -1,18 +1,25 @@
 # LibreGuitar
 
-Learn guitar from zero on your own computer. Ten chords in order, at least five songs for each, and a microphone that checks what you play. No account, no subscription, works offline.
+Learn guitar from zero on your own computer or phone. Ten chords in order, at least five songs for each, and a microphone that checks what you play. No account, no subscription, works offline.
 
-## Run it
+## Get it
+
+Download the Mac or Windows app from [Releases](https://github.com/wreckthebot/libreguitar/releases). It is not signed by Apple or Microsoft, so the first time you have to tell your computer to open it anyway; the release page says how.
+
+It also runs in a browser and on iPhone and Android. [BUILDING.md](BUILDING.md) explains how to build each one. The phone apps have a home screen widget with your practice streak and a calendar of the days you played.
+
+To run it from the code:
 
     npm install
     npm start
 
-To build an installable app for the computer you are on, run `npm run dist` and look in `release/`.
-The build is not signed by Apple or Microsoft, so another computer will warn before opening it.
+## Hold chords your way
+
+Most chords come with several fingerings. Pick the one that feels comfortable in a lesson or under Chords, and lessons, songs and practice all follow it.
 
 ## Add songs without coding
 
-Songs → Add a song, then paste chords from any chord site. Or drop `.txt` files into the songs folder (Songs → Open the songs folder); they show up straight away.
+Songs → Add a song, then paste chords from any chord site. Or choose Import files to add `.txt` files. In the Mac and Windows apps you can also drop them into the songs folder (Songs → Open the songs folder); they show up straight away.
 
     title: My song
     artist: Someone

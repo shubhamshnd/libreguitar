@@ -5,5 +5,5 @@ export default defineConfig(({ command }) => ({
   plugins: command === 'build' ? [react()] : [],
   esbuild: { jsx: 'automatic' },
   base: './',
-  build: { target: 'chrome140' },
+  build: { target: ['chrome111', 'safari16.4', 'firefox113'] },
 }));

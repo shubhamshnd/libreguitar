@@ -41,7 +41,7 @@ export function transposeChord(raw: string, semitones: number): string {
 export const pitchClasses = (c: ChordName) => QUALITIES[c.quality].map((i) => (c.root + i) % 12);
 
 /** frets / fingers run low E -> high E. -1 = don't play, 0 = open. */
-export interface Shape { frets: number[]; fingers: number[]; barre?: { fret: number; from: number; to: number }; tip?: string }
+export interface Shape { frets: number[]; fingers: number[]; barre?: { fret: number; from: number; to: number }; tip?: string; name?: string; why?: string }
 
 const s = (frets: string, fingers: string, tip?: string, barre?: Shape['barre']): Shape => ({
   frets: frets.split(' ').map((f) => (f === 'x' ? -1 : Number(f))),
@@ -69,6 +69,45 @@ const OPEN: Record<string, Shape> = {
   Asus2: s('x 0 2 2 0 0', '001200'), Esus4: s('0 2 2 2 0 0', '023400'), A7sus4: s('x 0 2 0 3 0', '002040'),
   Cadd9: s('x 3 2 0 3 0', '021030'), Gsus4: s('3 x 0 0 1 3', '200014'),
   E5: s('0 2 2 x x x', '012000'), A5: s('x 0 2 2 x x', '001200'), D5: s('x x 0 2 3 x', '000120'),
+};
+
+const alt = (name: string, why: string, frets: string, fingers: string, barre?: Shape['barre'], tip?: string): Shape => ({ ...s(frets, fingers, tip, barre), name, why });
+
+/** Other ways to hold the same chord. `first` names the standard shape above, which stays the default. */
+const OTHER_WAYS: Record<string, { first: [string, string]; more: Shape[] }> = {
+  Em: { first: ['Middle and ring', 'Keeps your index finger free, so E major is one finger away.'], more: [
+    alt('Index and middle', 'Handy for changing to D, where the same two fingers lead the way.', '0 2 2 0 0 0', '012000', undefined, 'Only two fingers. Strum all six strings.')] },
+  D: { first: ['Index, ring, middle', 'The usual triangle.'], more: [
+    alt('Flat index', 'Lay your index finger over three strings and add the ring finger. Good for big hands.', 'x x 0 2 3 2', '000131', { fret: 2, from: 3, to: 5 }, 'Start the strum on the D string, skipping the two thickest.'),
+    alt('Middle, pinky, ring', 'Leaves your index finger free. Handy next to barre chords.', 'x x 0 2 3 2', '000243', undefined, 'Start the strum on the D string, skipping the two thickest.')] },
+  A: { first: ['In a row', 'Index, middle, ring, side by side.'], more: [
+    alt('Index in the middle', 'More room for your fingertips, and your index stays on the G string for D and E.', 'x 0 2 2 2 0', '002130', undefined, 'Tuck your index finger in just behind the other two.'),
+    alt('One flat finger', 'Fastest to land. It is fine if the high E string goes quiet.', 'x 0 2 2 2 0', '001110', { fret: 2, from: 2, to: 4 }, 'Lay your index finger flat over three strings.')] },
+  E: { first: ['Index, middle, ring', 'The usual shape, and the same as Am one string over.'], more: [
+    alt('Middle, ring, pinky', 'Leaves your index finger free. This is the start of barre chords.', '0 2 2 1 0 0', '034200', undefined, 'Strum all six strings.')] },
+  G: { first: ['Three fingers', 'Middle, index and ring.'], more: [
+    alt('With your pinky', 'For C, your middle and ring fingers just move over one string together.', '3 2 0 0 0 3', '320004', undefined, 'Arch your fingers so the middle strings ring.'),
+    alt('Four fingers', 'A fuller sound, and your ring finger can stay down when you change to D.', '3 2 0 0 3 3', '210034', undefined, 'Ring and pinky sit side by side on fret 3.'),
+    alt('One finger', 'The easy version: one finger, four strings.', 'x x 0 0 0 3', '000003', undefined, 'Strum only the four thinnest strings.')] },
+  C: { first: ['Three fingers', 'The usual staircase.'], more: [
+    alt('Two fingers', 'The easy version: only the four thinnest strings.', 'x x 2 0 1 0', '002010', undefined, 'Start the strum on the D string.'),
+    alt('Four fingers', 'Adds a deep G, so you can strum all six strings.', '3 3 2 0 1 0', '342010', undefined, 'Strum all six strings.')] },
+  Am: { first: ['Middle, ring, index', 'The usual shape, one finger away from C.'], more: [
+    alt('Ring, pinky, middle', 'Leaves your index finger free. This is the start of barre chords.', 'x 0 2 2 1 0', '003420', undefined, 'Start the strum on the A string.')] },
+  Dm: { first: ['Middle, ring, index', 'The usual shape.'], more: [
+    alt('Middle, pinky, index', 'Easier if your ring finger does not like the stretch.', 'x x 0 2 3 1', '000241', undefined, 'Strum only the four thinnest strings.')] },
+  F: { first: ['Small F', 'Four strings. Start here.'], more: [
+    alt('Five strings', 'Adds the A string for more body.', 'x 3 3 2 1 1', '034211', { fret: 1, from: 4, to: 5 }, 'Lay your index finger flat over the two thinnest strings.'),
+    alt('Full barre', 'The big one: index finger across all six strings.', '1 3 3 2 1 1', '134211', { fret: 1, from: 0, to: 5 }, 'Roll your index finger slightly onto its side.')] },
+  Bm: { first: ['Small Bm', 'Four strings, one finger each.'], more: [
+    alt('Barre', 'Fuller sound: index finger across five strings.', 'x 2 4 4 3 2', '013421', { fret: 2, from: 1, to: 5 }, 'Start the strum on the A string.')] },
+  E7: { first: ['Two fingers', 'E with one finger lifted.'], more: [alt('Four fingers', 'E with your pinky added. A brighter sound.', '0 2 2 1 3 0', '023140')] },
+  A7: { first: ['Middle and ring', 'A with one finger lifted.'], more: [alt('Index and middle', 'Two neighbouring fingers. Often easier to land.', 'x 0 2 0 2 0', '001020')] },
+  Em7: { first: ['Middle finger', 'Em with one finger lifted.'], more: [alt('Index finger', 'Good if you hold Em with index and middle.', '0 2 0 0 0 0', '010000'), alt('Three fingers', 'Em with one finger added on the B string.', '0 2 2 0 3 0', '012030')] },
+  Asus2: { first: ['Index and middle', 'Two fingers side by side.'], more: [alt('Middle and ring', 'Am with your index finger lifted.', 'x 0 2 2 0 0', '002300')] },
+  Dsus2: { first: ['Index and ring', 'D with one finger lifted.'], more: [alt('Index and middle', 'Good if you like neighbouring fingers.', 'x x 0 2 3 0', '000120')] },
+  Cadd9: { first: ['Three fingers', 'A simple open shape.'], more: [alt('Four fingers', 'Pairs with the four-finger G: ring and pinky stay put.', 'x 3 2 0 3 3', '021034')] },
+  Cmaj7: { first: ['Ring and middle', 'C with your index finger lifted.'], more: [alt('Middle and index', 'Two stronger fingers.', 'x 3 2 0 0 0', '021000')] },
 };
 
 const E_SHAPES: Record<string, [number[], string]> = {
@@ -106,31 +145,45 @@ function searchShape(c: ChordName): Shape | null {
   return { frets: [-1, -1, ...best.frets], fingers };
 }
 
-const cache = new Map<string, Shape | null>();
+const cache = new Map<string, Shape[]>();
+
+/** Every way we know to hold a chord, the standard one first. Empty for names we can't read. */
+export function shapesFor(raw: string): Shape[] {
+  const c = parseChord(raw);
+  if (!c) return [];
+  // Slash chords use the plain shape: the bass note is a detail beginners can skip.
+  const key = NOTES[c.root] + c.quality, hit = cache.get(key);
+  if (hit) return hit;
+  let out: Shape[] = [];
+  if (OPEN[key]) {
+    const o = OTHER_WAYS[key];
+    out = o ? [{ ...OPEN[key], name: o.first[0], why: o.first[1] }, ...o.more] : [OPEN[key]];
+  } else {
+    const barres = [{ t: E_SHAPES[c.quality], f: (c.root - 4 + 12) % 12 || 12, from: 0, like: 'E' }, { t: A_SHAPES[c.quality], f: (c.root - 9 + 12) % 12 || 12, from: 1, like: 'A' }].filter((x) => x.t).sort((x, y) => x.f - y.f);
+    out = barres.filter((x, i) => i === 0 || x.f <= 9).map((x) => ({
+      frets: x.t[0].map((n) => (n < 0 ? -1 : n + x.f)), fingers: x.t[1].split('').map(Number),
+      barre: c.quality === '5' ? undefined : { fret: x.f, from: x.from, to: 5 },
+      tip: c.quality === '5' ? 'Power chord: strum only these strings.' : 'Barre chord: lay your first finger flat across the fret.',
+      name: `Fret ${x.f}`, why: `The ${x.like} shape moved up to fret ${x.f}.`,
+    }));
+    const found = out.length ? null : searchShape(c);
+    if (found) out = [found];
+  }
+  cache.set(key, out);
+  return out;
+}
+
+/** Identifies a way of holding a chord in saved settings. */
+export const shapeId = (s: Shape) => s.frets.map((f) => (f < 0 ? 'x' : f)).join(' ') + ':' + s.fingers.join('');
+export const chordKey = (raw: string) => { const c = parseChord(raw); return c ? NOTES[c.root] + c.quality : raw; };
+
+let chosen: Record<string, string> = {};
+/** The player's own picks. Everything that shows, plays or checks a chord follows them. */
+export const applyFingerings = (picks: Record<string, string>) => { chosen = picks; };
 
 export function getShape(raw: string): Shape | null {
-  if (cache.has(raw)) return cache.get(raw)!;
-  const c = parseChord(raw);
-  let shape: Shape | null = null;
-  if (c) {
-    // Slash chords use the plain shape: the bass note is a detail beginners can skip.
-    shape = OPEN[NOTES[c.root] + c.quality] ?? null;
-    if (!shape) {
-      const e = E_SHAPES[c.quality], a = A_SHAPES[c.quality];
-      const ef = (c.root - 4 + 12) % 12 || 12, af = (c.root - 9 + 12) % 12 || 12;
-      const pick = e && (!a || ef <= af) ? { t: e, f: ef, from: 0 } : a ? { t: a, f: af, from: 1 } : null;
-      if (pick) {
-        const frets = pick.t[0].map((n) => (n < 0 ? -1 : n + pick.f));
-        shape = {
-          frets, fingers: pick.t[1].split('').map(Number),
-          barre: c.quality === '5' ? undefined : { fret: pick.f, from: pick.from, to: 5 },
-          tip: c.quality === '5' ? 'Power chord: strum only these strings.' : 'Barre chord: lay your first finger flat across the fret.',
-        };
-      } else shape = searchShape(c);
-    }
-  }
-  cache.set(raw, shape);
-  return shape;
+  const all = shapesFor(raw), id = chosen[chordKey(raw)];
+  return (id && all.find((s) => shapeId(s) === id)) || all[0] || null;
 }
 
 /** MIDI notes a shape produces, one per string, null where muted. */
@@ -158,4 +211,18 @@ export function fingerSteps(shape: Shape): { finger: number; text: string; strin
     });
   }
   return out;
+}
+
+/** What to do with your fingers between two shapes, worked out from how the player holds them. */
+export function moveTip(a: Shape, b: Shape): string {
+  const at = (s: Shape, f: number) => s.fingers.flatMap((x, i) => (x === f ? [{ i, fret: s.frets[i] }] : []));
+  const stay: string[] = [], slide: string[] = [];
+  for (let f = 1; f <= 4; f++) {
+    const p = at(a, f), q = at(b, f);
+    if (p.length !== 1 || q.length !== 1 || p[0].i !== q[0].i) continue;
+    if (p[0].fret === q[0].fret) stay.push(FINGER_NAMES[f].toLowerCase());
+    else slide.push(`Slide your ${FINGER_NAMES[f].toLowerCase()} finger along the ${STRING_NAMES[p[0].i]} string to fret ${q[0].fret}.`);
+  }
+  if (stay.length) return `Leave your ${stay.join(' and ')} finger${stay.length > 1 ? 's' : ''} down: ${stay.length > 1 ? 'they are' : 'it is'} already in place.`;
+  return slide[0] ?? 'Every finger moves, so lift them together and picture the next shape before you land.';
 }

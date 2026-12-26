@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { getShape, shapeNotes, TUNING, STRING_NAMES } from '../music/chords';
-import { addPractice, bridge, getState } from '../store';
-import { brightness, rms, WINDOW } from './detect';
-import { strum } from './synth';
+import { addPractice, bridge, getState, isDesktop } from '../store';
+import { OnsetDetector, OWN_SOUND_LASTS, rms, WINDOW } from './detect';
+import { burst, strum } from './synth';
 
 export interface Frame { samples: Float32Array; sampleRate: number; level: number; loud: boolean; time: number; lastOnset: number }
 export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'missing';
@@ -10,20 +10,23 @@ export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'missing';
 let ctx: AudioContext | null = null;
 export function audio(): AudioContext {
   ctx ??= new AudioContext({ latencyHint: 'interactive' });
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') void ctx.resume(); // phones also use 'interrupted', after a call for example
   return ctx;
 }
+
+/** Notes for a recording session (see electron/main.cjs). Does nothing in normal use. */
+export const note = (kind: string, data: object = {}) => { if (getState().recording) bridge.record(JSON.stringify({ kind, t: ctx?.currentTime ?? 0, ...data })); };
 
 class Mic {
   state: MicState = 'off';
   private stream: MediaStream | null = null;
   private analyser: AnalyserNode | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  private recorder: ScriptProcessorNode | null = null;
   private timer = 0;
   private users = 0;
   private samples = new Float32Array(WINDOW);
-  private history: number[] = [];
-  private lastOnset = -1;
+  private onsets = new OnsetDetector();
   private mutedUntil = 0;
   private lastLoud = -99;
   private practised = 0;
@@ -61,6 +64,12 @@ class Mic {
       this.analyser = ac.createAnalyser();
       this.analyser.fftSize = WINDOW;
       this.source.connect(this.analyser);
+      if (getState().recording) {
+        note('mic', { rate: ac.sampleRate, delay: ac.outputLatency, label: stream.getAudioTracks()[0].label, settings: stream.getAudioTracks()[0].getSettings() });
+        this.recorder = ac.createScriptProcessor(4096, 1, 1);
+        this.recorder.onaudioprocess = (e) => { bridge.record(new Float32Array(e.inputBuffer.getChannelData(0))); note('audio', { n: 4096 }); };
+        this.source.connect(this.recorder).connect(ac.destination); // its output is silence
+      }
       stream.getAudioTracks()[0].onended = () => { this.stop(); if (this.users) void this.start(); };
       this.timer = window.setInterval(() => this.tick(), 45);
       this.setState('on');
@@ -72,9 +81,10 @@ class Mic {
   stop() {
     clearInterval(this.timer);
     this.source?.disconnect();
+    this.recorder?.disconnect();
+    this.recorder = null;
     this.stream?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
     this.stream = this.source = this.analyser = null;
-    this.history = [];
     addPractice(this.practised);
     this.practised = 0;
     this.setState('off');
@@ -89,23 +99,26 @@ class Mic {
     this.analyser.getFloatTimeDomainData(this.samples);
     const time = ctx.currentTime, level = rms(this.samples, WINDOW - 2048);
     const gate = 0.004 / getState().progress.settings.sensitivity;
-    if (time < this.mutedUntil) { this.history = []; return; }
-    // A pick attack is bright and its brightness fades fast, so a jump in the highs marks a new
-    // strum even while the old one is still ringing. It must still be rising, or one strum counts twice.
-    const bright = brightness(this.samples, WINDOW - 2048);
-    const quietest = Math.min(...this.history.slice(-4), Infinity), previous = this.history.at(-1) ?? Infinity;
-    if (level > gate && bright > quietest * 1.45 && bright > previous * 1.15 && time - this.lastOnset > 0.2) this.lastOnset = time;
-    this.history.push(bright);
-    if (this.history.length > 8) this.history.shift();
+    if (time < this.mutedUntil) { this.onsets.reset(time); return; }
+    while (ownSounds.length && ownSounds[0] < time - 2) ownSounds.shift();
+    const before = this.onsets.last, delay = ctx.outputLatency || 0;
+    const lastOnset = this.onsets.update(this.samples, ctx.sampleRate, time, gate, (at) => ownSounds.some((s) => at > s - 0.03 && at < s + delay + OWN_SOUND_LASTS));
+    if (lastOnset !== before) note('strum', { at: lastOnset, level });
     // Only time spent making sound counts as practice, not time with the window open.
     if (level > gate) this.lastLoud = time;
     if (time - this.lastLoud < 5) this.practised += 0.045;
     if (this.practised > 6) { addPractice(this.practised); this.practised = 0; }
-    const f: Frame = { samples: this.samples, sampleRate: ctx.sampleRate, level, loud: level > gate, time, lastOnset: this.lastOnset };
+    const f: Frame = { samples: this.samples, sampleRate: ctx.sampleRate, level, loud: level > gate, time, lastOnset };
     this.frames.forEach((cb) => cb(f));
   }
 }
 export const mic = new Mic();
+if (!isDesktop && typeof document !== 'undefined') {
+  // On a phone or in a browser tab, stop listening when the player looks away and carry on when they come back.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mic.stop(); else mic.restart(); });
+  // Browsers only allow sound after a tap.
+  document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') void ctx.resume(); });
+}
 
 export function useMicState() {
   const [s, set] = useState(mic.state);
@@ -139,7 +152,7 @@ export function playChord(chord: string, o: { when?: number; up?: boolean; capo?
   const shape = getShape(chord);
   if (!shape) return null;
   const notes = shapeNotes(shape, o.capo ?? 0).map((n, i) => (o.up && i < 2 ? null : n));
-  return play(`${chord}/${o.capo ?? 0}/${o.up ? 'u' : 'd'}/${o.slow ? 's' : ''}`, (sr) => strum(notes, sr, 2.6, { up: o.up, brightness: 0.45, spread: o.slow ? 0.09 : 0.012 }), o.when ?? audio().currentTime, o.gain ?? 0.9, o.bus);
+  return play(`${shape.frets}/${o.capo ?? 0}/${o.up ? 'u' : 'd'}/${o.slow ? 's' : ''}`, (sr) => strum(notes, sr, 2.6, { up: o.up, brightness: 0.45, spread: o.slow ? 0.09 : 0.012 }), o.when ?? audio().currentTime, o.gain ?? 0.9, o.bus);
 }
 export function hearChord(chord: string, slow = false) { mic.muteFor(2.8); playChord(chord, { slow }); }
 export function hearString(index: number, fret = 0) {
@@ -147,20 +160,10 @@ export function hearString(index: number, fret = 0) {
   play(`s${index}/${fret}`, (sr) => strum([TUNING[index] + fret], sr, 2), audio().currentTime, 1.4);
 }
 
-/** Percussion lives above 2 kHz, where the chord checker does not listen, so it is safe on speakers. */
-const burst = (sr: number, len: number, tone: number, noise: number) => {
-  const d = new Float32Array(Math.floor(sr * len));
-  let prev = 0, hp = 0;
-  for (let i = 0; i < d.length; i++) {
-    const n = Math.random() * 2 - 1, env = Math.exp((-6 * i) / d.length);
-    hp = 0.6 * (hp + n - prev); prev = n;
-    d[i] = env * (noise * hp + (tone ? Math.sin((2 * Math.PI * tone * i) / sr) * (1 - noise) : 0));
-  }
-  return d;
-};
-export function tick(when: number, accent: boolean, bus?: AudioNode) { play(accent ? 'tickA' : 'tick', (sr) => burst(sr, 0.05, accent ? 3200 : 2400, 0.1), when, accent ? 0.5 : 0.3, bus); }
-export function hat(when: number, bus?: AudioNode) { play('hat', (sr) => burst(sr, 0.05, 0, 1), when, 0.14, bus); }
-export function snare(when: number, bus?: AudioNode) { play('snare', (sr) => burst(sr, 0.16, 0, 1), when, 0.4, bus); }
+const ownSounds: number[] = []; // when the app's own clicks and drums sound
+export function tick(when: number, accent: boolean, bus?: AudioNode) { ownSounds.push(when); note('click', { at: when }); play(accent ? 'tickA' : 'tick', (sr) => burst(sr, 0.05, accent ? 3200 : 2400, 0), when, accent ? 0.8 : 0.55, bus); }
+export function hat(when: number, bus?: AudioNode) { ownSounds.push(when); play('hat', (sr) => burst(sr, 0.05, 0, 1), when, 0.14, bus); }
+export function snare(when: number, bus?: AudioNode) { ownSounds.push(when); play('snare', (sr) => burst(sr, 0.16, 0, 1), when, 0.4, bus); }
 
 /** Turn missing notes into something a beginner can act on. */
 export function mutedHint(chord: string, missing: number[], capo = 0): string {

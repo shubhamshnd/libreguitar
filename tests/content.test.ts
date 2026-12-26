@@ -2,24 +2,59 @@ import { describe, expect, it } from 'vitest';
 import { COURSE, CHORD_ORDER } from '../src/data/course';
 import { SONGS } from '../src/data/songs';
 import { easiestCapo, parseChart, songChords, songToText, textToSong, toEvents, transposeChart } from '../src/music/chart';
-import { getShape, parseChord, pitchClasses, shapeNotes, transposeChord } from '../src/music/chords';
+import { applyFingerings, getShape, moveTip, parseChord, pitchClasses, shapeId, shapeNotes, shapesFor, transposeChord } from '../src/music/chords';
+
+const OPEN_CHORDS = ['Em', 'D', 'A', 'E', 'G', 'C', 'Am', 'Dm', 'E7', 'A7', 'D7', 'G7', 'C7', 'B7', 'Em7', 'Am7', 'Cmaj7', 'Asus2', 'Dsus2', 'Cadd9'];
 
 describe('chord shapes', () => {
   it('every shape contains exactly the notes of its chord', () => {
     const roots = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
     const q = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '7sus4', '5', '6', 'm6', '9', 'add9', 'madd9', 'dim', 'dim7', 'aug', 'm7b5'];
     const bad: string[] = [];
-    for (const r of roots) for (const k of q) {
-      const sh = getShape(r + k);
-      if (!sh) { bad.push(`${r + k}: none`); continue; }
+    for (const r of roots) for (const k of q) if (!getShape(r + k)) bad.push(`${r + k}: none`);
+    for (const r of roots) for (const k of q) for (const sh of shapesFor(r + k)) {
       const want = pitchClasses(parseChord(r + k)!), have = new Set(shapeNotes(sh).filter((n) => n !== null).map((n) => n! % 12));
       if ([...have].some((n) => !want.includes(n))) bad.push(`${r + k}: wrong note ${sh.frets}`);
       if (want.some((n, i) => i !== 2 && !have.has(n))) bad.push(`${r + k}: missing note ${sh.frets}`);
       const fretted = sh.frets.filter((f) => f > 0);
       if (fretted.length && Math.max(...fretted) - Math.min(...fretted) > 3) bad.push(`${r + k}: stretch ${sh.frets}`);
       sh.frets.forEach((f, i) => { if ((f > 0) !== (sh.fingers[i] > 0)) bad.push(`${r + k}: finger mismatch ${sh.frets} ${sh.fingers}`); });
+      // A hand can hold it: each finger on one fret, only a barre covers several strings, and fingers are in fret order.
+      const at = [1, 2, 3, 4].map((f) => sh.frets.filter((_, i) => sh.fingers[i] === f)), order = at.flat();
+      if (at.some((x) => new Set(x).size > 1)) bad.push(`${r + k}: split finger ${sh.fingers}`);
+      if (OPEN_CHORDS.includes(r + k)) {
+        if (at.some((x, i) => x.length > 1 && !(i === 0 && sh.barre))) bad.push(`${r + k}: one finger, two strings ${sh.fingers}`);
+        if (order.some((f, i) => i > 0 && f < order[i - 1])) bad.push(`${r + k}: crossed fingers ${sh.frets} ${sh.fingers}`);
+      }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+describe('ways to hold a chord', () => {
+  it('offers a choice for every chord in the course, each with a name and a reason', () => {
+    for (const c of CHORD_ORDER) {
+      const all = shapesFor(c);
+      expect([c, all.length >= 2]).toEqual([c, true]);
+      expect(all.every((s) => s.name && s.why)).toBe(true);
+      expect(new Set(all.map(shapeId)).size).toBe(all.length);
+    }
+  });
+  it('uses the chosen fingers everywhere, and falls back when a saved choice is unknown', () => {
+    const [ring, index] = shapesFor('Em');
+    expect(getShape('Em')).toBe(ring);
+    applyFingerings({ Em: shapeId(index) });
+    expect(getShape('Em')!.fingers).toEqual([0, 1, 2, 0, 0, 0]);
+    applyFingerings({ Em: 'nonsense' });
+    expect(getShape('Em')).toBe(ring);
+    applyFingerings({});
+  });
+  it('works out what the fingers do in a change', () => {
+    const [d] = shapesFor('D'), [row, middle] = shapesFor('A'), [e] = shapesFor('E'), [c] = shapesFor('C'), [am] = shapesFor('Am');
+    expect(moveTip(c, am)).toBe('Leave your index and middle fingers down: they are already in place.');
+    expect(moveTip(d, middle)).toBe('Leave your index finger down: it is already in place.');
+    expect(moveTip(e, d)).toBe('Slide your index finger along the G string to fret 2.');
+    expect(moveTip(d, row)).toMatch(/^Every finger moves|^Leave|^Slide/);
   });
 });
 

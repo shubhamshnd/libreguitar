@@ -43,3 +43,17 @@ export function strum(notes: (number | null)[], sampleRate: number, seconds: num
   });
   return out;
 }
+
+/** Percussion lives well above 2 kHz, where the app does not listen for chords or strums, so it is safe on speakers. */
+export function burst(sampleRate: number, seconds: number, tone: number, noise: number): Float32Array {
+  const d = new Float32Array(Math.floor(sampleRate * seconds));
+  const prev = [0, 0, 0, 0], hp = [0, 0, 0, 0];
+  for (let i = 0; i < d.length; i++) {
+    let n = Math.random() * 2 - 1;
+    for (let k = 0; k < 4; k++) { hp[k] = 0.6 * (hp[k] + n - prev[k]); prev[k] = n; n = hp[k]; }
+    // The soft start matters: an abrupt one splashes down into the guitar's range.
+    const fadeIn = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, i / (sampleRate * (tone ? 0.008 : 0.004))));
+    d[i] = fadeIn * Math.exp((-6 * i) / d.length) * (noise * n * 1.8 + (tone ? Math.sin((2 * Math.PI * tone * i) / sampleRate) * (1 - noise) : 0));
+  }
+  return d;
+}

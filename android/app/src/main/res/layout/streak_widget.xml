@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/streak_back" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="true" android:orientation="horizontal">
+        <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:textColor="@color/streak_ink" android:text="0" android:textSize="32sp" />
+        <TextView android:id="@+id/unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:textColor="@color/streak_ink" android:text="@string/streak_unit" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/nudge" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:ellipsize="end" android:gravity="end" android:maxLines="1" android:textColor="@color/streak_soft" android:text="@string/streak_start" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/month" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/streak_ink" android:textSize="13sp" android:textStyle="bold" />
+    <LinearLayout android:id="@+id/calendar" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
+</LinearLayout>

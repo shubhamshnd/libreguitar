@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Go } from '../App';
 import { Icon, Page, Stars } from '../components/ui';
 import { songChords } from '../music/chart';
-import { allSongs, bridge, importSongs, isDesktop, knownChords, useStore } from '../store';
+import { allSongs, bridge, isDesktop, knownChords, useStore } from '../store';
 
 export function Songs({ go }: { go: Go }) {
   const s = useStore();
@@ -14,8 +14,8 @@ export function Songs({ go }: { go: Go }) {
     (x.title + ' ' + x.artist).toLowerCase().includes(q.trim().toLowerCase())
     && (filter === 'all' || (filter === 'mine' ? x.custom : chords.every((c) => known.includes(c)))));
   return (
-    <Page title="Songs" lead="Play any of these, or add your own by pasting its chords." actions={<>
-      <button className="btn" onClick={() => void importSongs()}>Import files</button>
+    <Page title="Songs" lead="Play any of these, find more in the song store, or paste in your own." actions={<>
+      <button className="btn" onClick={() => go({ name: 'store' })}>Browse songs</button>
       <button className="btn primary" onClick={() => go({ name: 'edit' })}><Icon name="plus" />Add a song</button>
     </>}>
       <div className="toolbar">

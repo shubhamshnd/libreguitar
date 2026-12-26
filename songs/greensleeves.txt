@@ -1,0 +1,26 @@
+title: Greensleeves
+artist: Traditional
+bpm: 110
+beats: 3
+capo: 0
+strum: D-D-D-
+---
+[Verse]
+| Am | Am | G | G |
+Alas, my love, you do me wrong
+| Am | Am | E | E |
+To cast me off discourteously
+| Am | Am | G | G |
+For I have loved you so long
+| Am | E | Am | Am |
+Delighting in your company
+
+[Chorus]
+| C | C | G | G |
+Greensleeves was all my joy
+| Am | Am | E | E |
+Greensleeves was my delight
+| C | C | G | G |
+Greensleeves was my heart of gold
+| Am | E | Am | Am |
+And who but my lady Greensleeves

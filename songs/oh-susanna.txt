@@ -1,0 +1,18 @@
+title: Oh! Susanna
+artist: Traditional
+bpm: 100
+beats: 4
+capo: 0
+strum: D-D-DUD-
+---
+[Verse]
+| G | G | G | D |
+I come from Alabama with a banjo on my knee
+| G | G | D | G |
+I'm going to Louisiana, my true love for to see
+
+[Chorus]
+| C | C | G | D |
+Oh! Susanna, oh don't you cry for me
+| G | G | D | G |
+I come from Alabama with a banjo on my knee

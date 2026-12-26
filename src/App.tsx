@@ -13,6 +13,7 @@ import { SettingsScreen } from './screens/Settings';
 import { LessonRunner } from './screens/LessonRunner';
 import { Player } from './screens/Player';
 import { SongEditor } from './screens/SongEditor';
+import { SongStore } from './screens/SongStore';
 import { clearError, finishLesson, isDesktop, streak, today, useStore } from './store';
 
 export type Tab = 'path' | 'songs' | 'practice' | 'chords' | 'tuner' | 'settings';
@@ -21,13 +22,14 @@ export type Route =
   | { name: 'lesson'; unit: Unit; lesson: Lesson }
   | { name: 'play'; song: Song; from: Tab; lesson?: string }
   | { name: 'edit'; song?: Song }
+  | { name: 'store' }
   | { name: 'drill'; a: string; b: string };
 export type Go = (r: Route) => void;
 
 const TABS: [Tab, string][] = [['path', 'Learn'], ['songs', 'Songs'], ['practice', 'Practice'], ['chords', 'Chords'], ['tuner', 'Tuner'], ['settings', 'Settings']];
 
 /** Where the phone's or browser's back button leads. */
-const parent = (r: Route): Route => ({ name: r.name === 'play' ? r.from : r.name === 'edit' ? 'songs' : r.name === 'drill' ? 'practice' : 'path' });
+const parent = (r: Route): Route => ({ name: r.name === 'play' ? r.from : r.name === 'edit' || r.name === 'store' ? 'songs' : r.name === 'drill' ? 'practice' : 'path' });
 if (Capacitor.isNativePlatform()) void Phone.addListener('backButton', ({ canGoBack }) => { if (canGoBack && history.state === 'inside') history.back(); else void Phone.minimizeApp(); });
 
 export function App() {
@@ -49,7 +51,7 @@ export function App() {
   if (route.name === 'play') return <><Player key={route.song.id} song={route.song} lesson={Boolean(route.lesson)} go={go}
     onPassed={route.lesson ? () => finishLesson(route.lesson!) : undefined} onExit={() => go({ name: route.from })} />{toast}</>;
 
-  const tab: Tab = route.name === 'edit' ? 'songs' : route.name === 'drill' ? 'practice' : route.name;
+  const tab: Tab = route.name === 'edit' || route.name === 'store' ? 'songs' : route.name === 'drill' ? 'practice' : route.name;
   const days = streak(progress);
   return (
     <div className="shell">
@@ -66,6 +68,7 @@ export function App() {
       <main>
         {route.name === 'path' && <CoursePath go={go} />}
         {route.name === 'songs' && <Songs go={go} />}
+        {route.name === 'store' && <SongStore go={go} />}
         {route.name === 'edit' && <SongEditor key={route.song?.id ?? 'new'} song={route.song} go={go} />}
         {route.name === 'practice' && <Practice go={go} />}
         {route.name === 'drill' && <Practice key={route.a + route.b} go={go} a={route.a} b={route.b} />}

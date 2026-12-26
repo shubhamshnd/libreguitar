@@ -1,0 +1,16 @@
+title: Swing Low, Sweet Chariot
+artist: Traditional
+bpm: 76
+beats: 4
+capo: 0
+strum: D---D---
+---
+[Chorus]
+| G | C G |
+Swing low, sweet chariot
+| G | D |
+Coming for to carry me home
+| G | C G |
+Swing low, sweet chariot
+| G D | G |
+Coming for to carry me home

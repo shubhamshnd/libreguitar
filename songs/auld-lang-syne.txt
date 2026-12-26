@@ -1,0 +1,26 @@
+title: Auld Lang Syne
+artist: Traditional
+bpm: 84
+beats: 4
+capo: 0
+strum: D---D---
+---
+[Verse]
+| G | D |
+Should auld acquaintance be forgot
+| G | C |
+And never brought to mind?
+| G | D |
+Should auld acquaintance be forgot
+| C D | G |
+And auld lang syne?
+
+[Chorus]
+| G | D |
+For auld lang syne, my dear
+| G | C |
+For auld lang syne
+| G | D |
+We'll take a cup of kindness yet
+| C D | G |
+For auld lang syne

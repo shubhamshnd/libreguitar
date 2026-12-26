@@ -1,0 +1,16 @@
+title: Red River Valley
+artist: Traditional
+bpm: 96
+beats: 4
+capo: 0
+strum: D---D---
+---
+[Verse]
+| G | G | G | G |
+From this valley they say you are going
+| G | G | D | D |
+We will miss your bright eyes and sweet smile
+| G | G | C | C |
+For they say you are taking the sunshine
+| D | D | G | G |
+That has brightened our pathway a while

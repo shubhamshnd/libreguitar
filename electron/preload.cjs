@@ -6,7 +6,6 @@ contextBridge.exposeInMainWorld('libreguitar', {
   saveSong: (id, text) => ipcRenderer.invoke('songs:save', id, text),
   deleteSong: (id) => ipcRenderer.invoke('songs:delete', id),
   openFolder: () => ipcRenderer.invoke('songs:folder'),
-  importSongs: () => ipcRenderer.invoke('songs:import'),
   youtube: (q) => ipcRenderer.invoke('open:youtube', q),
   record: (item) => ipcRenderer.send('record', item),
   askMic: () => ipcRenderer.invoke('mic:ask'),

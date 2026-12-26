@@ -1,0 +1,28 @@
+# When songs change on main, checks them and refreshes the list the app's song store reads.
+name: Songs
+on:
+  push:
+    branches: [main]
+    paths: ['songs/*.txt', scripts/songs.mjs]
+permissions:
+  contents: write
+concurrency: songs
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vitest run tests/store.test.ts
+      - run: node scripts/songs.mjs
+      - run: |
+          git add songs/index.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update the song store list'
+          git pull --rebase
+          git push

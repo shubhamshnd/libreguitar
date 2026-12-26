@@ -22,7 +22,6 @@ interface Bridge {
   saveSong(id: string, text: string): Promise<void>;
   deleteSong(id: string): Promise<void>;
   openFolder(): Promise<unknown>;
-  importSongs(): Promise<FileSong[]>;
   youtube(q: string): Promise<void>;
   askMic(): Promise<boolean>;
   record(item: Float32Array | string): void;
@@ -43,20 +42,13 @@ const tellWidget = async (p: Progress | null) => { if (native) await Streak.upda
 export const playedDays = (p: Progress | null) => Object.keys(p?.days ?? {}).filter((d) => p!.days[d] > 0).sort();
 const songFiles = async () => Object.entries(await localSongs()).map(([id, text]) => ({ id, text }));
 const MAX_SONG_BYTES = 200_000;
-/** No file type filter: phones hide .cho and .pro files behind one. */
-const pickFiles = () => new Promise<FileSong[]>((resolve, reject) => {
-  const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true });
-  input.onchange = () => Promise.all([...(input.files ?? [])].filter((f) => f.size <= MAX_SONG_BYTES).map(async (f) => ({ id: f.name.replace(/\.[^.]+$/, ''), text: await f.text() }))).then(resolve, reject);
-  input.oncancel = () => resolve([]);
-  input.click();
-});
 export const bridge: Bridge = window.libreguitar ?? {
   load: async () => { const progress = await local('progress'); void tellWidget(progress); return { progress, songs: await songFiles() }; },
   listSongs: songFiles,
   saveProgress: async (p) => { await writeKey('progress', p); await tellWidget(p); },
   saveSong: async (id, text) => writeKey('songs', { ...(await localSongs()), [id]: text }),
   deleteSong: async (id) => { const s = await localSongs(); delete s[id]; await writeKey('songs', s); },
-  openFolder: async () => undefined, importSongs: pickFiles, askMic: async () => true, record: () => undefined, micSettings: async () => undefined,
+  openFolder: async () => undefined, askMic: async () => true, record: () => undefined, micSettings: async () => undefined,
   youtube: async (q) => { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener'); },
   onSongsChanged: () => undefined,
 };
@@ -126,16 +118,22 @@ export function freshId(title: string): string {
   for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
   return id;
 }
-export async function importSongs(): Promise<number> {
-  let n = 0;
-  try {
-    for (const f of await bridge.importSongs()) {
-      const s = textToSong(f.text, slug(f.id));
-      if (songChords(s).length && await saveSong({ ...s, id: freshId(s.title) })) n++;
-      else if (!songChords(s).length) set({ error: `No chords found in "${f.id}".` });
-    }
-  } catch (e) { fail('Could not import.')(e); }
-  return n;
+/** The song store is the songs folder on GitHub. Anyone can write there, so its list is checked before use. */
+const STORE = 'https://raw.githubusercontent.com/shubhamshnd/libreguitar/main/songs/index.json';
+let shelf: Song[] | null = null;
+export async function storeSongs(): Promise<Song[]> {
+  if (shelf) return shelf;
+  const r = await fetch(STORE, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`The song store answered ${r.status}`);
+  const list: unknown = await r.json();
+  if (!Array.isArray(list)) throw new Error('The song store list is damaged');
+  const songs = new Map<string, Song>();
+  for (const f of list) {
+    if (typeof f?.id !== 'string' || typeof f.text !== 'string' || f.text.length > MAX_SONG_BYTES) continue;
+    const s = textToSong(f.text, slug(f.id));
+    if (!isBuiltIn(s.id) && songChords(s).length) songs.set(s.id, s);
+  }
+  return (shelf = [...songs.values()].sort((a, b) => a.title.localeCompare(b.title)));
 }
 
 export const SONGS_TO_PASS = 2;

@@ -1,6 +1,6 @@
 # LibreGuitar
 
-Learn guitar from zero on your own computer or phone. Ten chords in order, at least five songs for each, and a microphone that checks what you play. No account, no subscription, works offline.
+Learn guitar from zero on your own computer or phone. Ten chords in order, at least five songs for each, and a microphone that checks what you play. No account, no subscription. Works offline, apart from browsing the song store.
 
 ## Get it
 
@@ -19,7 +19,7 @@ Most chords come with several fingerings. Pick the one that feels comfortable in
 
 ## Add songs without coding
 
-Songs → Add a song, then paste chords from any chord site. Or choose Import files to add `.txt` files. In the Mac and Windows apps you can also drop them into the songs folder (Songs → Open the songs folder); they show up straight away.
+Songs → Add a song, then paste chords from any chord site. Or choose Browse songs to add one from the [song store](songs/), a folder in this repository that anyone can add to. In the Mac and Windows apps you can also drop them into the songs folder (Songs → Open the songs folder); they show up straight away.
 
     title: My song
     artist: Someone

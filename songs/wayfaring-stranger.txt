@@ -1,0 +1,16 @@
+title: Wayfaring Stranger
+artist: Traditional
+bpm: 84
+beats: 4
+capo: 0
+strum: D---D---
+---
+[Verse]
+| Am | Am | Am | Am |
+I am a poor wayfaring stranger
+| Dm | Dm | Am | Am |
+Travelling through this world of woe
+| Am | Am | Am | Am |
+And there's no sickness, toil or danger
+| Dm | E | Am | Am |
+In that bright land to which I go

@@ -1,0 +1,20 @@
+title: Silent Night
+artist: Traditional
+bpm: 90
+beats: 3
+capo: 0
+strum: D-D-D-
+---
+[Verse]
+| G | G | G | G |
+Silent night, holy night
+| D | D | G | G |
+All is calm, all is bright
+| C | C | G | G |
+Round yon Virgin, Mother and Child
+| C | C | G | G |
+Holy Infant so tender and mild
+| D | D | G | G |
+Sleep in heavenly peace
+| G | D | G | G |
+Sleep in heavenly peace

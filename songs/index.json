@@ -1,0 +1,42 @@
+[
+ {
+  "id": "auld-lang-syne",
+  "text": "title: Auld Lang Syne\nartist: Traditional\nbpm: 84\nbeats: 4\ncapo: 0\nstrum: D---D---\n---\n[Verse]\n| G | D |\nShould auld acquaintance be forgot\n| G | C |\nAnd never brought to mind?\n| G | D |\nShould auld acquaintance be forgot\n| C D | G |\nAnd auld lang syne?\n\n[Chorus]\n| G | D |\nFor auld lang syne, my dear\n| G | C |\nFor auld lang syne\n| G | D |\nWe'll take a cup of kindness yet\n| C D | G |\nFor auld lang syne\n"
+ },
+ {
+  "id": "greensleeves",
+  "text": "title: Greensleeves\nartist: Traditional\nbpm: 110\nbeats: 3\ncapo: 0\nstrum: D-D-D-\n---\n[Verse]\n| Am | Am | G | G |\nAlas, my love, you do me wrong\n| Am | Am | E | E |\nTo cast me off discourteously\n| Am | Am | G | G |\nFor I have loved you so long\n| Am | E | Am | Am |\nDelighting in your company\n\n[Chorus]\n| C | C | G | G |\nGreensleeves was all my joy\n| Am | Am | E | E |\nGreensleeves was my delight\n| C | C | G | G |\nGreensleeves was my heart of gold\n| Am | E | Am | Am |\nAnd who but my lady Greensleeves\n"
+ },
+ {
+  "id": "jingle-bells",
+  "text": "title: Jingle Bells\nartist: Traditional\nbpm: 100\nbeats: 4\ncapo: 0\nstrum: D-D-DUD-\n---\n[Chorus]\n| G | G | G | G |\nJingle bells, jingle bells, jingle all the way\n| C | G | A | D |\nOh what fun it is to ride in a one-horse open sleigh\n| G | G | G | G |\nJingle bells, jingle bells, jingle all the way\n| C | G | D | G |\nOh what fun it is to ride in a one-horse open sleigh\n"
+ },
+ {
+  "id": "michael-row-the-boat-ashore",
+  "text": "title: Michael, Row the Boat Ashore\nartist: Traditional\nbpm: 90\nbeats: 4\ncapo: 0\nstrum: D-D-DUD-\n---\n[Chorus]\n| G | G | C | G |\nMichael, row the boat ashore, hallelujah\n| G | Am | D | G |\nMichael, row the boat ashore, hallelujah\n\n[Verse]\n| G | G | C | G |\nSister, help to trim the sail, hallelujah\n| G | Am | D | G |\nSister, help to trim the sail, hallelujah\n"
+ },
+ {
+  "id": "oh-susanna",
+  "text": "title: Oh! Susanna\nartist: Traditional\nbpm: 100\nbeats: 4\ncapo: 0\nstrum: D-D-DUD-\n---\n[Verse]\n| G | G | G | D |\nI come from Alabama with a banjo on my knee\n| G | G | D | G |\nI'm going to Louisiana, my true love for to see\n\n[Chorus]\n| C | C | G | D |\nOh! Susanna, oh don't you cry for me\n| G | G | D | G |\nI come from Alabama with a banjo on my knee\n"
+ },
+ {
+  "id": "red-river-valley",
+  "text": "title: Red River Valley\nartist: Traditional\nbpm: 96\nbeats: 4\ncapo: 0\nstrum: D---D---\n---\n[Verse]\n| G | G | G | G |\nFrom this valley they say you are going\n| G | G | D | D |\nWe will miss your bright eyes and sweet smile\n| G | G | C | C |\nFor they say you are taking the sunshine\n| D | D | G | G |\nThat has brightened our pathway a while\n"
+ },
+ {
+  "id": "scarborough-fair",
+  "text": "title: Scarborough Fair\nartist: Traditional\nbpm: 100\nbeats: 3\ncapo: 0\nstrum: D-D-D-\n---\n[Verse]\n| Am | Am | G | Am |\nAre you going to Scarborough Fair?\n| C | Am | D | Am |\nParsley, sage, rosemary and thyme\n| Am | C | C | G |\nRemember me to one who lives there\n| Am | G | G | Am |\nShe once was a true love of mine\n"
+ },
+ {
+  "id": "silent-night",
+  "text": "title: Silent Night\nartist: Traditional\nbpm: 90\nbeats: 3\ncapo: 0\nstrum: D-D-D-\n---\n[Verse]\n| G | G | G | G |\nSilent night, holy night\n| D | D | G | G |\nAll is calm, all is bright\n| C | C | G | G |\nRound yon Virgin, Mother and Child\n| C | C | G | G |\nHoly Infant so tender and mild\n| D | D | G | G |\nSleep in heavenly peace\n| G | D | G | G |\nSleep in heavenly peace\n"
+ },
+ {
+  "id": "swing-low-sweet-chariot",
+  "text": "title: Swing Low, Sweet Chariot\nartist: Traditional\nbpm: 76\nbeats: 4\ncapo: 0\nstrum: D---D---\n---\n[Chorus]\n| G | C G |\nSwing low, sweet chariot\n| G | D |\nComing for to carry me home\n| G | C G |\nSwing low, sweet chariot\n| G D | G |\nComing for to carry me home\n"
+ },
+ {
+  "id": "wayfaring-stranger",
+  "text": "title: Wayfaring Stranger\nartist: Traditional\nbpm: 84\nbeats: 4\ncapo: 0\nstrum: D---D---\n---\n[Verse]\n| Am | Am | Am | Am |\nI am a poor wayfaring stranger\n| Dm | Dm | Am | Am |\nTravelling through this world of woe\n| Am | Am | Am | Am |\nAnd there's no sickness, toil or danger\n| Dm | E | Am | Am |\nIn that bright land to which I go\n"
+ }
+]

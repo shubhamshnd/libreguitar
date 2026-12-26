@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, session, systemPreferences } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, systemPreferences } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -63,13 +63,6 @@ ipcMain.handle('songs:save', (_e, id, text) => {
 });
 ipcMain.handle('songs:delete', async (_e, id) => { const p = songPath(id); if (fs.existsSync(p)) await shell.trashItem(p); });
 ipcMain.handle('songs:folder', () => { fs.mkdirSync(songsDir(), { recursive: true }); return shell.openPath(songsDir()); });
-ipcMain.handle('songs:import', async (e) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
-    title: 'Import songs', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Chord charts', extensions: ['txt', 'cho', 'crd', 'chopro', 'chordpro', 'pro'] }],
-  });
-  if (r.canceled) return [];
-  return r.filePaths.filter((p) => fs.statSync(p).size <= MAX_SONG_BYTES).map((p) => ({ id: path.parse(p).name, text: fs.readFileSync(p, 'utf8') }));
-});
 ipcMain.handle('open:youtube', (_e, q) => shell.openExternal('https://www.youtube.com/results?search_query=' + encodeURIComponent(String(q).slice(0, 200))));
 // Automated tests feed in a fake microphone, which needs no system permission.
 const fakeMic = app.commandLine.hasSwitch('use-fake-device-for-media-stream');

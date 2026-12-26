@@ -1,0 +1,16 @@
+title: Scarborough Fair
+artist: Traditional
+bpm: 100
+beats: 3
+capo: 0
+strum: D-D-D-
+---
+[Verse]
+| Am | Am | G | Am |
+Are you going to Scarborough Fair?
+| C | Am | D | Am |
+Parsley, sage, rosemary and thyme
+| Am | C | C | G |
+Remember me to one who lives there
+| Am | G | G | Am |
+She once was a true love of mine

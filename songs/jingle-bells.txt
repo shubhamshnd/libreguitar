@@ -1,0 +1,16 @@
+title: Jingle Bells
+artist: Traditional
+bpm: 100
+beats: 4
+capo: 0
+strum: D-D-DUD-
+---
+[Chorus]
+| G | G | G | G |
+Jingle bells, jingle bells, jingle all the way
+| C | G | A | D |
+Oh what fun it is to ride in a one-horse open sleigh
+| G | G | G | G |
+Jingle bells, jingle bells, jingle all the way
+| C | G | D | G |
+Oh what fun it is to ride in a one-horse open sleigh

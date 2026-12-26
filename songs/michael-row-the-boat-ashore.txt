@@ -1,0 +1,18 @@
+title: Michael, Row the Boat Ashore
+artist: Traditional
+bpm: 90
+beats: 4
+capo: 0
+strum: D-D-DUD-
+---
+[Chorus]
+| G | G | C | G |
+Michael, row the boat ashore, hallelujah
+| G | Am | D | G |
+Michael, row the boat ashore, hallelujah
+
+[Verse]
+| G | G | C | G |
+Sister, help to trim the sail, hallelujah
+| G | Am | D | G |
+Sister, help to trim the sail, hallelujah

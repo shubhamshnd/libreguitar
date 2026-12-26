@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { launch, lessonsUpTo, ok, run } from './helper.mjs';
+const seed = { lessons: lessonsUpTo('hold', 'tune', 'pluck', 'read', 'learn-Em', 'rhythm-whole', 'learn-D', 'learn-A', 'learn-E', 'learn-G'), songs: { 'zum-gali-gali': { stars: 3, best: 1, plays: 2 }, 'ah-poor-bird': { stars: 2, best: 0.8, plays: 1 } }, changes: { 'D-Em': 22 }, days: {}, settings: {} };
+await run('editor', async (use) => {
+  const c = await launch('editor', { seed }); use(c);
+  const { page, shot, data } = c;
+  await shot('30-course-progress');
+  for (const [t, n] of [['Songs', '31-songs'], ['Practice', '32-practice'], ['Chords', '33-chords'], ['Tuner', '34-tuner'], ['Settings', '35-settings']]) { await page.click(`.rail >> text=${t}`); await page.waitForTimeout(250); await shot(n); }
+  await page.click('.rail >> text=Songs'); await page.click('text=Add a song');
+  await page.click('text=Save and play'); ok(await page.locator('.err').count() === 2, 'empty song explains what is missing');
+  await page.fill('.two input >> nth=0', 'My Test: Song/One'); await page.fill('.two input >> nth=1', 'Me');
+  await page.fill('textarea', '[Verse]\nF#m      D\nsome words here\nA   E\nmore words\n\n[Chorus]\n| D A | E Zz | x2');
+  await page.waitForSelector('text="Zz" is not a chord I know'); await shot('36-editor');
+  await page.click('text=Make it easier');
+  ok((await page.inputValue('textarea')).includes('Em') && !(await page.inputValue('textarea')).includes('F#m'), 'make it easier swaps F#m for Em: ' + (await page.inputValue('textarea')).split('\n')[1]);
+  ok((await page.inputValue('textarea')).includes('some words here'), 'words are untouched');
+  await page.click('.editright .slot >> nth=1');
+  await page.click('text=Save and play'); await page.waitForSelector('.timeline');
+  const file = path.join(data, 'songs', 'my-test-song-one.txt');
+  ok(fs.existsSync(file), 'saved as a plain text file'); console.log(fs.readFileSync(file, 'utf8'));
+  await shot('37-mine-playing');
+  await page.keyboard.press('Escape');
+  await page.click('text=Added by me'); ok(await page.locator('.songlist li').count() === 1, 'shows under Added by me');
+  fs.writeFileSync(path.join(data, 'songs', 'dropped.txt'), 'G D Em C\nhello there\n');
+  await page.waitForSelector('.songlist >> text=dropped'); ok(true, 'a file dropped in the folder appears by itself');
+  await page.fill('input[type=search]', 'My Test'); await page.click('[aria-label^="Edit My Test"]');
+  await page.click('.editright >> text=Delete song'); await page.click('.btn.danger'); await page.waitForSelector('.songlist, .empty');
+  ok(!fs.existsSync(file), 'delete removes the file');
+  await page.click('.seg >> text=All'); await page.fill('input[type=search]', 'Zombie'); await page.click('[aria-label="Edit Zombie"]');
+  await page.fill('.joined input', '99'); await page.click('.actions >> text="Save"'); await page.waitForSelector('.songlist');
+  await page.fill('input[type=search]', 'Zombie'); ok(await page.locator('.songlist li').count() === 1, 'editing a built-in song replaces it, no duplicate');
+  await page.click('[aria-label="Edit Zombie"]'); ok(await page.inputValue('.joined input') === '99', 'edit kept');
+  await page.click('.editright >> text=Restore original'); await page.click('.btn.danger'); await page.waitForSelector('.songlist');
+  const bad = await page.evaluate(async () => { const r = []; for (const id of ['../../evil', 'a/b', '..', '']) { try { await libreguitar.saveSong(id, 'x'); r.push(id); } catch {} } return r; });
+  ok(bad.length === 0, 'song names cannot escape the songs folder');
+  await page.setViewportSize({ width: 900, height: 640 }); await page.click('.rail >> text=Learn'); await shot('38-small');
+  for (const w of [1240, 900, 768, 414, 375, 320]) { await page.setViewportSize({ width: w, height: 700 }); ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no sideways scroll at ${w}`); }
+  ok(c.errors.length === 0, 'no console errors ' + c.errors);
+});

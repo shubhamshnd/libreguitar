@@ -1,0 +1,45 @@
+/* LibreGuitar design tokens. Every colour, font and size used by the app is named here. */
+:root {
+  --color-paper: oklch(96.5% 0.016 82);
+  --color-paper-2: oklch(93% 0.024 80);
+  --color-card: oklch(99% 0.008 82);
+  --color-rule: oklch(86% 0.025 78);
+  --color-ink: oklch(26% 0.03 235);
+  --color-ink-2: oklch(45% 0.03 235);
+  --color-accent: oklch(74% 0.165 55);
+  --color-accent-deep: oklch(66% 0.17 50);
+  --color-teal: oklch(47% 0.085 205);
+  --color-teal-soft: oklch(91% 0.035 200);
+  --color-good: oklch(50% 0.12 152);
+  --color-good-soft: oklch(91% 0.06 152);
+  --color-bad: oklch(51% 0.17 27);
+  --color-bad-soft: oklch(92% 0.04 27);
+  --color-star: oklch(79% 0.155 80);
+  --color-focus: oklch(50% 0.13 235);
+  --color-wood: oklch(33% 0.045 42);
+  --color-wood-2: oklch(28% 0.04 42);
+  --color-metal: oklch(78% 0.015 80);
+  --color-pearl: oklch(93% 0.02 90);
+  --color-body: oklch(76% 0.11 65);
+  --color-stage: oklch(25% 0.035 225);
+  --color-stage-2: oklch(31% 0.04 225);
+  --color-stage-3: oklch(40% 0.045 225);
+  --color-on-stage: oklch(96% 0.012 90);
+  --color-on-stage-2: oklch(79% 0.025 210);
+  --color-hit: oklch(77% 0.15 155);
+  --color-miss: oklch(70% 0.15 28);
+  /* One colour per finger, always. */
+  --finger-1: oklch(64% 0.19 30);
+  --finger-2: oklch(81% 0.15 85);
+  --finger-3: oklch(66% 0.12 185);
+  --finger-4: oklch(62% 0.13 255);
+  --color-finger-ink: oklch(20% 0.03 235);
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-s: 0.8125rem; --text-m: 1rem; --text-l: 1.25rem; --text-xl: 1.625rem; --text-2xl: 2.25rem; --text-3xl: 3.5rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-s: 8px; --radius-m: 12px; --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 160ms;
+}

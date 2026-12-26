@@ -64,6 +64,7 @@ ipcMain.handle('songs:save', (_e, id, text) => {
 ipcMain.handle('songs:delete', async (_e, id) => { const p = songPath(id); if (fs.existsSync(p)) await shell.trashItem(p); });
 ipcMain.handle('songs:folder', () => { fs.mkdirSync(songsDir(), { recursive: true }); return shell.openPath(songsDir()); });
 ipcMain.handle('open:youtube', (_e, q) => shell.openExternal('https://www.youtube.com/results?search_query=' + encodeURIComponent(String(q).slice(0, 200))));
+ipcMain.handle('open:sponsor', () => shell.openExternal('https://github.com/sponsors/shubhamshnd'));
 // Automated tests feed in a fake microphone, which needs no system permission.
 const fakeMic = app.commandLine.hasSwitch('use-fake-device-for-media-stream');
 ipcMain.handle('mic:ask', async () => (process.platform === 'darwin' && !fakeMic ? systemPreferences.askForMediaAccess('microphone') : true));

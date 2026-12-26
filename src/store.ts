@@ -23,6 +23,7 @@ interface Bridge {
   deleteSong(id: string): Promise<void>;
   openFolder(): Promise<unknown>;
   youtube(q: string): Promise<void>;
+  sponsor(): Promise<void>;
   askMic(): Promise<boolean>;
   record(item: Float32Array | string): void;
   micSettings(): Promise<void>;
@@ -50,9 +51,12 @@ export const bridge: Bridge = window.libreguitar ?? {
   deleteSong: async (id) => { const s = await localSongs(); delete s[id]; await writeKey('songs', s); },
   openFolder: async () => undefined, askMic: async () => true, record: () => undefined, micSettings: async () => undefined,
   youtube: async (q) => { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener'); },
+  sponsor: async () => { window.open('https://github.com/sponsors/shubhamshnd', '_blank', 'noopener'); },
   onSongsChanged: () => undefined,
 };
 export const isDesktop = Boolean(window.libreguitar);
+/** The phone app stores want tips to go through their own billing, so the phone apps do not link to the sponsor page. */
+export const canSponsor = !native;
 
 const EMPTY: Progress = { lessons: {}, songs: {}, changes: {}, days: {}, settings: { unlockAll: false, sensitivity: 1, deviceId: '', headphones: false, leftHanded: false, fingerings: {} } };
 

@@ -49,3 +49,7 @@ Built-in songs are simplified beginner arrangements. Words are included only for
 - `src/audio/detect.ts` chord and pitch detection, `src/audio/engine.ts` microphone and playback
 - `src/data/course.ts` lessons, `src/data/songs.ts` built-in songs, `src/music/chart.ts` the song format
 - `npm test` unit tests, `npm run e2e` drives the real app with a synthesized guitar
+
+## Support
+
+LibreGuitar is free, with no ads. If it helps you, you can [sponsor it on GitHub](https://github.com/sponsors/shubhamshnd).

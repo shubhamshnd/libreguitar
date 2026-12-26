@@ -7,6 +7,9 @@ await run('editor', async (use) => {
   const { page, shot, data } = c;
   await shot('30-course-progress');
   for (const [t, n] of [['Songs', '31-songs'], ['Practice', '32-practice'], ['Chords', '33-chords'], ['Tuner', '34-tuner'], ['Settings', '35-settings']]) { await page.click(`.rail >> text=${t}`); await page.waitForTimeout(250); await shot(n); }
+  await c.app.evaluate(({ shell }) => { shell.openExternal = async (u) => { globalThis.opened = u; }; });
+  await page.click('text=Sponsor on GitHub'); await page.waitForTimeout(200);
+  ok(await c.app.evaluate(() => globalThis.opened) === 'https://github.com/sponsors/shubhamshnd', 'the sponsor button opens the sponsor page');
   await page.click('.rail >> text=Songs'); await page.click('text=Add a song');
   await page.click('text=Save and play'); ok(await page.locator('.err').count() === 2, 'empty song explains what is missing');
   await page.fill('.two input >> nth=0', 'My Test: Song/One'); await page.fill('.two input >> nth=1', 'Me');

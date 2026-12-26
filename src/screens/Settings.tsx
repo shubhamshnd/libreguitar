@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MicStatus, Page } from '../components/ui';
 import { mic, useMicState } from '../audio/engine';
-import { resetProgress, setSettings, useStore } from '../store';
+import { bridge, canSponsor, resetProgress, setSettings, useStore } from '../store';
 
 export function SettingsScreen() {
   const s = useStore().progress.settings;
@@ -32,6 +32,11 @@ export function SettingsScreen() {
         <Toggle k="leftHanded" label="Left-handed diagrams" help="Mirrors every chord picture." />
         <Toggle k="unlockAll" label="Unlock the whole course" help="Skip ahead without finishing earlier frets." />
       </section>
+      {canSponsor && <section className="panel">
+        <h2>Support LibreGuitar</h2>
+        <p>LibreGuitar is free, with no ads. If it helps you, you can chip in on GitHub. Nothing in the app is locked either way.</p>
+        <button className="btn" onClick={() => void bridge.sponsor()}>Sponsor on GitHub</button>
+      </section>}
       <section className="panel">
         <h2>Start over</h2>
         {sure ? <div className="row"><span>Erase all stars, lessons and practice time? Your songs stay.</span><button className="btn danger" onClick={() => { resetProgress(); setSure(false); }}>Erase progress</button><button className="btn" onClick={() => setSure(false)}>Keep it</button></div>

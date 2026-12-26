@@ -50,7 +50,7 @@ public class WidgetTest {
         assertEquals("days", text(v, R.id.unit));
         assertEquals("Played today", text(v, R.id.nudge));
         assertEquals("letters and five weeks", 6, ((ViewGroup) v.findViewById(R.id.calendar)).getChildCount());
-        View six = draw("six-weeks", new GregorianCalendar(2026, 7, 31, 21, 0), true, 250, 220, "2026-08-30");
+        View six = draw("six-weeks", new GregorianCalendar(2026, 7, 31, 21, 0), true, 250, 240, "2026-08-30");
         ViewGroup weeks = six.findViewById(R.id.calendar);
         assertEquals(7, weeks.getChildCount());
         assertTrue("the last week fits", weeks.getChildAt(6).getBottom() <= weeks.getHeight());

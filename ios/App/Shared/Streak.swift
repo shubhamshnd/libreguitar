@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// The days someone practised, shared between the app and its widget.
 struct Streak {
@@ -15,9 +16,19 @@ struct Streak {
         calendar.locale = .current
     }
 
-    static var store: UserDefaults? { (Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String).flatMap { UserDefaults(suiteName: $0) } }
-    static func save(_ days: [String]) { store?.set(days, forKey: "days") }
-    static func load(on day: Date = Date()) -> Streak { Streak(played: Set(store?.stringArray(forKey: "days") ?? []), today: day) }
+    // The app and the widget keep the days in the keychain group they share (App.entitlements). Unlike an app group, it needs no setup with Apple.
+    private static let item: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: "streak", kSecAttrAccount: "days"]
+    @discardableResult static func save(_ days: [String]) -> Bool {
+        let value: [CFString: Any] = [kSecValueData: Data(days.joined(separator: ",").utf8), kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock]
+        let status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
+        return (status == errSecItemNotFound ? SecItemAdd(item.merging(value) { $1 } as CFDictionary, nil) : status) == errSecSuccess
+    }
+    static func saved() -> [String] {
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(item.merging([kSecReturnData: true]) { $1 } as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return [] }
+        return String(decoding: data, as: UTF8.self).split(separator: ",").map(String.init)
+    }
+    static func load(on day: Date = Date()) -> Streak { Streak(played: Set(saved()), today: day) }
 
     func key(_ d: Date) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: d)

@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -21,7 +22,7 @@ import java.util.Set;
 
 /** The practice streak on the home screen: the whole month when there is room, this week when there is not. */
 public class StreakWidget extends AppWidgetProvider {
-    private static final int ROOM_FOR_MONTH = 200; // dp
+    private static final int ROOM_FOR_MONTH = 240; // dp, enough for a month of six weeks
 
     private static SharedPreferences store(Context c) { return c.getSharedPreferences("streak", Context.MODE_PRIVATE); }
 
@@ -39,7 +40,11 @@ public class StreakWidget extends AppWidgetProvider {
     public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) { show(c, m, id); }
 
     private static void show(Context c, AppWidgetManager m, int id) {
-        boolean tall = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, ROOM_FOR_MONTH) >= ROOM_FOR_MONTH;
+        // Home screens report the height held sideways as the minimum and held upright as the maximum.
+        boolean upright = c.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        String height = upright ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT;
+        int room = m.getAppWidgetOptions(id).getInt(height);
+        boolean tall = room == 0 || room >= ROOM_FOR_MONTH; // 0: not known yet
         Set<String> days = new HashSet<>(store(c).getStringSet("days", Collections.emptySet()));
         m.updateAppWidget(id, draw(c, new Streak(days, Calendar.getInstance(), Calendar.getInstance().getFirstDayOfWeek()), tall));
     }

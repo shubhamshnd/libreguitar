@@ -4,7 +4,7 @@ Learn guitar from zero on your own computer or phone. Ten chords in order, at le
 
 ## Get it
 
-Download the Mac or Windows app from [Releases](https://github.com/wreckthebot/libreguitar/releases). It is not signed by Apple or Microsoft, so the first time you have to tell your computer to open it anyway; the release page says how.
+Download the Mac or Windows app from [Releases](https://github.com/shubhamshnd/libreguitar/releases). It is not signed by Apple or Microsoft, so the first time you have to tell your computer to open it anyway; the release page says how.
 
 It also runs in a browser and on iPhone and Android. [BUILDING.md](BUILDING.md) explains how to build each one. The phone apps have a home screen widget with your practice streak and a calendar of the days you played.
 

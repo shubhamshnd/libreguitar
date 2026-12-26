@@ -15,4 +15,4 @@ These apps are not signed with a paid Apple or Microsoft certificate, so your co
 
 Then allow the microphone when it asks.
 
-For iPhone, Android and the web, see [BUILDING.md](https://github.com/wreckthebot/libreguitar/blob/main/BUILDING.md).
+For iPhone, Android and the web, see [BUILDING.md](https://github.com/shubhamshnd/libreguitar/blob/main/BUILDING.md).

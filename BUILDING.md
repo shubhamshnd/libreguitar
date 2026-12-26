@@ -2,7 +2,7 @@
 
 Every version is built from the same code. Start with [Node.js](https://nodejs.org) 20.19 or newer, then:
 
-    git clone https://github.com/wreckthebot/libreguitar.git
+    git clone https://github.com/shubhamshnd/libreguitar.git
     cd libreguitar
     npm install
 

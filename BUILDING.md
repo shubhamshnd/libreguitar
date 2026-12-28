@@ -12,7 +12,7 @@ Every version is built from the same code. Start with [Node.js](https://nodejs.o
     npm run dist:mac     # on a Mac: release/*.dmg
     npm run dist:win     # on Windows: release/*.exe
 
-The installers are not signed. To publish a release, change `version` in `package.json`, commit, then push a matching tag. GitHub builds both apps and adds them to the release:
+The installers are not signed. To publish a release, change `version` in `package.json`, commit, then push a matching tag. GitHub builds the Mac, Windows and Android apps and adds them to the release:
 
     git tag v1.0.1
     git push origin main v1.0.1
@@ -60,6 +60,8 @@ From a terminal, with Java 21 and `ANDROID_HOME` set:
     cd android && ./gradlew assembleDebug
 
 The app is then in `android/app/build/outputs/apk/debug/`.
+
+The APK on the release page is signed with a private key, so every update installs over the last one. GitHub reads it from two repository secrets: `ANDROID_KEYSTORE` (a PKCS12 file in base64, with the alias `libreguitar`) and `ANDROID_KEYSTORE_PASSWORD`. A copy of the project needs its own key. An APK you build yourself will not install over the one from the release page; uninstall that first.
 
 ## After changing the code
 

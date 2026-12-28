@@ -1,7 +1,7 @@
 {
   "name": "libreguitar",
   "productName": "LibreGuitar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "description": "Learn guitar from zero: guided chords, real songs, and a mic that listens.",
   "main": "electron/main.cjs",

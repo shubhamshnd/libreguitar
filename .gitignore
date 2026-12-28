@@ -3,3 +3,8 @@ dist
 release
 .DS_Store
 shots
+
+# Signing keys
+*.p12
+*.jks
+*.keystore

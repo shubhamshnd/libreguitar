@@ -1,4 +1,4 @@
-# Push a tag like v1.0.0 to build the Mac and Windows apps and publish them as a release.
+# Push a tag like v1.0.0 to build the Mac, Windows and Android apps and publish them as a release.
 name: Release
 on:
   push:
@@ -32,15 +32,73 @@ jobs:
             release/*.dmg
             release/*.exe
           if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run build && npx cap sync android
+      - name: Build and sign the APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/libreguitar.p12
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::Add the ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD secrets before publishing."
+            exit 1
+          else # a trial build: sign it with a key that is thrown away
+            export ANDROID_KEYSTORE_PASSWORD=trial-build
+            keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storetype PKCS12 -storepass trial-build -alias libreguitar -keyalg RSA -keysize 2048 -validity 30 -dname CN=Trial
+          fi
+          (cd android && ./gradlew --no-daemon assembleRelease)
+          rm "$ANDROID_KEYSTORE_FILE"
+          APK="LibreGuitar-$(node -p "require('./package.json').version")-android.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "$APK"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$TOOLS/aapt2" dump badging "$APK" | grep -E '^package|SdkVersion|debuggable'
+      - name: Let the emulator run at full speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install the APK on an Android phone and open it
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: |
+            adb install LibreGuitar-*-android.apk
+            adb shell am start -W app.libreguitar.mobile/.MainActivity
+            sleep 12
+            mkdir -p shots && adb exec-out screencap -p > shots/app.png
+            adb logcat -d | grep -E "FATAL|AndroidRuntime|Capacitor/Console" | tail -20 > shots/log.txt || true
+            ! grep -q "FATAL" shots/log.txt
+            adb shell pidof app.libreguitar.mobile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-shots, path: shots }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: LibreGuitar-*-android.apk
+          if-no-files-found: error
   publish:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: files, merge-multiple: true }
+        with: { path: files, pattern: '{mac,win,android}', merge-multiple: true }
       - run: gh release create "$GITHUB_REF_NAME" files/* --title "LibreGuitar $GITHUB_REF_NAME" --notes-file .github/release-notes.md
         env: { GH_TOKEN: '${{ github.token }}' }

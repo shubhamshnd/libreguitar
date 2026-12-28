@@ -44,6 +44,7 @@ jobs:
           script: |
             ./gradlew :app:connectedDebugAndroidTest
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell settings put global hide_error_dialogs 1
             adb shell am start -W app.libreguitar.mobile/.MainActivity
             sleep 12
             mkdir -p shots && adb exec-out screencap -p > shots/app.png
